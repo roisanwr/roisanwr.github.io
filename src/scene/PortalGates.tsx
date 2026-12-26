@@ -84,9 +84,11 @@ function FloatingSkyYear({ gate }: { gate: PortalGateSpec }) {
     if (!grp || !mat) return;
 
     const dist = Math.abs(flightState.p - gate.u);
-    // Gentle misty reveal as the aircraft approaches & flies beneath the giant sky year
-    const reveal = 1 - smoothstep(0.03, 0.14, dist);
-    mat.opacity = 0.22 + reveal * 0.78;
+    // Keep takeoff sky (p < 0.04) 100% unobstructed for the Frameless Editorial Hero
+    const takeoffFade = smoothstep(0.025, 0.065, flightState.p);
+    const reveal = (1 - smoothstep(0.03, 0.14, dist)) * takeoffFade;
+    mat.opacity = takeoffFade * (0.22 + reveal * 0.78);
+    grp.visible = mat.opacity > 0.01;
 
     const bob = flightState.paused ? 0 : Math.sin(clock.elapsedTime * 0.65 + gate.u * 20) * 0.35;
     grp.position.copy(transform.position).addScaledVector(transform.up, bob);

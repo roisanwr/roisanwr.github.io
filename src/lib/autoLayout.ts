@@ -70,8 +70,8 @@ export interface AltitudeStop {
  * without ever needing manual coordinate math when adding/removing projects!
  */
 export function computeFlightLayout() {
-  const MIN_U = 0.085;
-  const MAX_U = 0.805;
+  const MIN_U = 0.115;
+  const MAX_U = 0.815;
 
   // Build ordered slots: each era header -> optional milestone -> all projects belonging to that era's year
   type Slot =

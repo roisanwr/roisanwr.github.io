@@ -626,7 +626,7 @@ export function App() {
                 <button
                   type="button"
                   className="btn-solid"
-                  onClick={() => autopilotToU(0.065)}
+                  onClick={() => autopilotToU(0.095)}
                 >
                   Start Flight (2021 -&gt; 2026)
                 </button>
