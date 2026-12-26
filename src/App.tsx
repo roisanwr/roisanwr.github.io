@@ -306,7 +306,8 @@ export function App() {
       if (project.experienceMode === '3c-plus') {
         autopilotToU(Math.max(0.02, project.u - 0.024), true);
         const corridor = buildProjectCorridor(project);
-        const resumeAfterU = Math.min(0.92, project.u + 0.018);
+        // Always land inside Main Sky (max 0.845) so user always flies through remaining projects & Golden Sky before #journey
+        const resumeAfterU = Math.min(0.845, project.u + 0.018);
         setDialogOpen(false);
         setActiveProject(null);
         flightState.inspectU = null;
@@ -414,11 +415,11 @@ export function App() {
         setCorridorStack([]);
         setTourStage(0);
         autopilotToU(topEntry.resumeU, true);
-        window.setTimeout(() => setPostExitLock(false), 480);
+        window.setTimeout(() => setPostExitLock(false), 680);
       }
       window.setTimeout(() => {
         exitLockRef.current = false;
-      }, 480);
+      }, 680);
     });
   }, [corridorStack, triggerSpaceTimeWarp, autopilotToU]);
 
@@ -447,7 +448,7 @@ export function App() {
           window.setTimeout(() => {
             setPostExitLock(false);
             exitLockRef.current = false;
-          }, 480);
+          }, 680);
         });
         return;
       }
@@ -543,6 +544,20 @@ export function App() {
       lenis.start();
     }
   }, [lockMainScroll]);
+
+  // Absorb leftover wheel/touch scroll inertia during post-exit cooldown so user lands cleanly in Main Sky / Golden Sky
+  useEffect(() => {
+    if (!postExitLock) return;
+    const absorb = (e: Event) => {
+      e.preventDefault();
+    };
+    window.addEventListener('wheel', absorb, { passive: false });
+    window.addEventListener('touchmove', absorb, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', absorb);
+      window.removeEventListener('touchmove', absorb);
+    };
+  }, [postExitLock]);
   const showIntroOverlay = telemetry.progress < 0.055 && !activeProject && !inTour && !pendingPortal;
   const showFlightHud = !inEditorial && !activeProject && !inTour && !pendingPortal;
   const showGoldenBanner = !inEditorial && telemetry.progress > 0.87 && !activeProject && !inTour;
