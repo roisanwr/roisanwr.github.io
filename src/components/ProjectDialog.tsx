@@ -50,6 +50,12 @@ export async function closeTopLayerDialog(dialog: HTMLDialogElement): Promise<vo
   dialog.close();
 }
 
+function extractYouTubeId(url?: string): string | null {
+  if (!url) return null;
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
 export function ProjectDialog({ project, isOpen, onClose, onNavigate }: ProjectDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const suppressCloseRef = useRef(false);
@@ -205,6 +211,15 @@ export function ProjectDialog({ project, isOpen, onClose, onNavigate }: ProjectD
                   height={720}
                 />
               </figure>
+            ) : extractYouTubeId(project.links?.live) ? (
+              <div className="case-video-frame">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${extractYouTubeId(project.links?.live)}`}
+                  title={`${project.title} demo video`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
             ) : (
               <div className="case-architecture-banner">
                 <p className="case-banner-label">System Architecture</p>
@@ -251,7 +266,7 @@ export function ProjectDialog({ project, isOpen, onClose, onNavigate }: ProjectD
                           rel="noopener noreferrer"
                           className="btn-solid"
                         >
-                          Live Preview
+                          {extractYouTubeId(project.links.live) ? 'Watch Demo Video' : 'Live Preview'}
                         </a>
                       )}
                       {project.links.github && (

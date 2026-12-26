@@ -171,7 +171,7 @@ export function StoryCardModal({
                           rel="noopener noreferrer"
                           className="btn-solid"
                         >
-                          Live Preview
+                          {detail.links.live.includes('youtu') ? 'Watch Demo Video' : 'Live Preview'}
                         </a>
                       )}
                       {detail.links.github && (

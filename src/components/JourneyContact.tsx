@@ -172,6 +172,13 @@ export function JourneyContact({ onOpenIndex, onReturnToFlight }: JourneyContact
             >
               Email {profile.contact.email}
             </a>
+            <a
+              href={profile.contact.cvUrl}
+              download="Taqiyuddin-Rois-Anwar-CV.pdf"
+              className="btn-outline"
+            >
+              Download CV (PDF)
+            </a>
             <button type="button" className="btn-outline" onClick={handleCopyEmail}>
               {copied ? 'Email Copied' : 'Copy Email Address'}
             </button>

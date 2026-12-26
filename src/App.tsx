@@ -636,6 +636,13 @@ export function App() {
                 >
                   All {tunnelProjects.length} Projects
                 </button>
+                <a
+                  href={profile.contact.cvUrl}
+                  download="Taqiyuddin-Rois-Anwar-CV.pdf"
+                  className="btn-outline"
+                >
+                  Download CV (PDF)
+                </a>
               </div>
 
               <p className="intro-micro-hint">

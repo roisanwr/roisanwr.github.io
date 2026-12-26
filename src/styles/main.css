@@ -529,6 +529,22 @@ button:disabled {
   gap: 8px;
 }
 
+.case-video-frame {
+  margin: 0 0 28px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background: #0b0e14;
+  aspect-ratio: 16 / 9;
+}
+
+.case-video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 /* Right Vertical Altitude & Year Autopilot Rail */
 .altitude-rail {
   position: fixed;

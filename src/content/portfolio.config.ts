@@ -149,6 +149,7 @@ export const PROFILE_CONFIG = {
     githubHandle: 'github.com/roisanwr',
     linkedinUrl: 'https://linkedin.com/in/roisanwar/',
     instagramUrl: 'https://instagram.com/roisanwr',
+    cvUrl: '/cv/Taqiyuddin-Rois-Anwar-CV.pdf',
   },
   bio: [
     'I engineer software from database schema to 3D viewport: Go and Laravel backends, Next.js and React 19 frontends, local LangGraph and Qdrant AI pipelines, plus procedural 3D scenes in Blender and Three.js.',
@@ -162,9 +163,9 @@ export const PROFILE_CONFIG = {
       period: 'Feb 2026 - Present',
       location: 'Jakarta, Indonesia',
       highlights: [
-        'Shipped automotive factory systems (S2S Manufacturing ERP, Bel System paging, Permit Monitoring, and e-Tiket QR attendance) serving plant operations and clients including AHM and INOAC.',
-        'Replaced paper shop-floor logs with Laravel 12, MySQL 8, and Alpine.js dashboards tracking live OEE, QR lot lineage, and automated WhatsApp alerts.',
-        'Supported plant IT operations, network monitoring, and internal programmatic video and multimedia tooling.',
+        'Replaced paper shop-floor logs and manual factory bells with S2S Manufacturing ERP, Hybrid Audio Bel System, Permit Monitoring, and e-Tiket QR attendance serving plant operations and automotive clients including AHM and INOAC.',
+        'Delivered end-to-end single-QR part traceability, live OEE visibility, and automated WhatsApp/SMTP expiry alerts in Laravel 12, MySQL 8, and Alpine.js.',
+        'Maintained plant IT infrastructure, network monitoring, and internal programmatic video production workflows.',
       ],
     },
     {
