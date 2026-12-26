@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { StoryCardNode, StoryCorridor } from '../data/storyCorridors';
 import { flightState, smoothstep } from '../lib/flightState';
 import { WORLD_UP } from '../lib/flightCurve';
+import { SlingRingPortal } from './SlingRingPortal';
 
 export const TOUR_ELEVATION_Y = 220;
 
@@ -369,51 +370,25 @@ export function ConnectingPortalGate({
   quaternion,
   accent,
   scale = 1,
+  isNight = false,
+  dynamicDiveAccent = false,
 }: {
   position: [number, number, number];
   quaternion?: THREE.Quaternion;
   accent: string;
   scale?: number;
+  isNight?: boolean;
+  dynamicDiveAccent?: boolean;
 }) {
-  const outerRef = useRef<THREE.Mesh>(null);
-  const innerRef = useRef<THREE.Mesh>(null);
-
-  useFrame(({ clock }) => {
-    if (flightState.paused) return;
-    const t = clock.elapsedTime;
-    if (outerRef.current) outerRef.current.rotation.z = t * 0.28;
-    if (innerRef.current) innerRef.current.rotation.z = -t * 0.45;
-  });
-
   return (
-    <group position={position} quaternion={quaternion} scale={scale}>
-      <mesh ref={outerRef} renderOrder={4}>
-        <torusGeometry args={[10.4, 0.22, 18, 96]} />
-        <meshStandardMaterial
-          color="#FFFFFF"
-          emissive="#FFFFFF"
-          emissiveIntensity={0.5}
-          roughness={0.18}
-          metalness={0.3}
-          fog={false}
-        />
-      </mesh>
-      <mesh ref={innerRef} renderOrder={4}>
-        <torusGeometry args={[9.6, 0.12, 14, 96]} />
-        <meshBasicMaterial color={accent} transparent opacity={0.88} fog={false} toneMapped={false} />
-      </mesh>
-      <mesh renderOrder={3}>
-        <ringGeometry args={[8.4, 9.55, 64]} />
-        <meshBasicMaterial
-          color={accent}
-          transparent
-          opacity={0.12}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-          fog={false}
-        />
-      </mesh>
-    </group>
+    <SlingRingPortal
+      position={position}
+      quaternion={quaternion}
+      accent={accent}
+      scale={scale}
+      isNight={isNight}
+      dynamicDiveAccent={dynamicDiveAccent}
+    />
   );
 }
 
@@ -566,6 +541,7 @@ export function ProjectTourScene({
         position={entryPortal.pos}
         quaternion={entryPortal.quat}
         accent={corridor.accent}
+        isNight={isNight}
       />
 
       <mesh position={titleFrame.pos} quaternion={titleFrame.quat} renderOrder={5}>
@@ -595,6 +571,7 @@ export function ProjectTourScene({
         position={exitPortal.pos}
         quaternion={exitPortal.quat}
         accent={corridor.accent}
+        isNight={isNight}
       />
     </group>
   );

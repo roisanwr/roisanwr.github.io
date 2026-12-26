@@ -64,10 +64,12 @@ function detectQuality(): number {
 }
 
 function FlightRig({
+  isNight,
   heroAircraft,
   onTelemetry,
   onTourStageSync,
 }: {
+  isNight: boolean;
   heroAircraft: HeroAircraftId;
   onTelemetry: (snapshot: TelemetrySnapshot) => void;
   onTourStageSync: (stage: number) => void;
@@ -431,7 +433,13 @@ function FlightRig({
         </Suspense>
       </group>
       <group ref={portalAnchorRef} visible={false}>
-        <ConnectingPortalGate position={[0, 0, 0]} accent={flightState.diveAccent} scale={0.75} />
+        <ConnectingPortalGate
+          position={[0, 0, 0]}
+          accent={flightState.diveAccent}
+          scale={0.75}
+          isNight={isNight}
+          dynamicDiveAccent
+        />
       </group>
     </>
   );
@@ -487,6 +495,7 @@ export function FlightCanvas({
       >
         <SkyDome />
         <FlightRig
+          isNight={isNight}
           heroAircraft={heroAircraft}
           onTelemetry={onTelemetry}
           onTourStageSync={onTourStageSync}
