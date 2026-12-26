@@ -285,6 +285,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#EFF6FF',
     mode: 'case-study',
     motif: 'audio',
+    image: '/images/projects/bel-system.png',
     summary:
       'Web-based factory floor paging platform replacing manual plant bells with zero-latency concatenated voice clips, VoiceRSS AI fallback, and instant WhatsApp group alerts.',
     architecture:
@@ -307,6 +308,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#F0FDFA',
     mode: 'case-study',
     motif: 'forecast',
+    image: '/images/projects/bbca-forecast.png',
     links: {
       github: 'https://github.com/roisanwr/Asset-Price-Prediction-using-LSTM',
     },
@@ -332,6 +334,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#F0F9FF',
     mode: 'case-study',
     motif: 'network',
+    image: '/images/projects/drowsiness-cv.png',
     links: {
       github: 'https://github.com/roisanwr/Deteksi-Ngantuk-MediaPine',
     },
@@ -434,6 +437,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#F4F0FF',
     mode: 'portal-story',
     motif: 'rag',
+    image: '/images/projects/arcwright.png',
     links: {
       live: 'https://youtu.be/1eiolJgwbFk',
       github: 'https://github.com/roisanwr/Arcwright',
@@ -556,6 +560,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#FFF3EC',
     mode: 'portal-story',
     motif: 'factory',
+    image: '/images/projects/s2smfg.png',
     summary:
       'End-to-end automotive manufacturing ERP and MES connecting raw material receiving through injection, assembly, multi-tier QC, and GPS fleet dispatch for clients including AHM and INOAC.',
     architecture:
@@ -578,6 +583,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#ECFEFF',
     mode: 'portal-story',
     motif: 'network',
+    image: '/images/projects/kitsu.png',
     summary:
       'Centralized omnichannel notification gateway powering SaaS products (like Membera) and plant apps across WhatsApp, Telegram, Discord, and Email with isolated per-session device stores.',
     architecture:
@@ -600,6 +606,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#FAF5FF',
     mode: 'case-study',
     motif: 'audio',
+    image: '/images/projects/remodio.png',
     links: {
       github: 'https://github.com/roisanwr/remodio',
     },
@@ -625,6 +632,7 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#EEF1FF',
     mode: 'portal-story',
     motif: 'architecture',
+    image: '/images/projects/membera.png',
     links: {
       live: 'https://membera-landing.vercel.app',
     },

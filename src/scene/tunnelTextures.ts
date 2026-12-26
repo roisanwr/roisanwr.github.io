@@ -268,94 +268,120 @@ export function createTunnelProjectTexture(project: TunnelProject, isNight = fal
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
 
-    if (img && img.complete && img.naturalWidth > 0) {
+    const hasImg = Boolean(img && img.complete && img.naturalWidth > 0);
+    const footerY = 456;
+    const footerH = H - footerY;
+
+    // 1. Top Visual Showcase Stage (vivid, crystal-clear product artwork with ZERO heavy scrim wash-out!)
+    if (hasImg && img) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, footerY + 12);
+      ctx.clip();
+
       const imgRatio = img.naturalWidth / img.naturalHeight;
-      const boxRatio = W / H;
+      const boxRatio = W / (footerY + 12);
       let dw = W;
-      let dh = H;
+      let dh = footerY + 12;
       let dx = 0;
       let dy = 0;
       if (imgRatio > boxRatio) {
-        dw = H * imgRatio;
+        dw = dh * imgRatio;
         dx = -(dw - W) * 0.5;
       } else {
         dh = W / imgRatio;
-        dy = -(dh - H) * 0.22;
+        dy = -(dh - (footerY + 12)) * 0.35;
       }
       ctx.drawImage(img, dx, dy, dw, dh);
 
-      // Soft studio scrim so centered typography pops cleanly over real app screenshots
-      const scrim = ctx.createLinearGradient(0, 0, 0, H);
-      if (isNight) {
-        scrim.addColorStop(0, 'rgba(11, 18, 34, 0.88)');
-        scrim.addColorStop(0.5, 'rgba(15, 23, 42, 0.78)');
-        scrim.addColorStop(1, 'rgba(9, 16, 33, 0.94)');
-      } else {
-        scrim.addColorStop(0, 'rgba(250, 251, 255, 0.88)');
-        scrim.addColorStop(0.5, 'rgba(246, 248, 253, 0.78)');
-        scrim.addColorStop(1, 'rgba(240, 244, 252, 0.92)');
-      }
-      ctx.fillStyle = scrim;
-      ctx.fillRect(0, 0, W, H);
+      // Subtle top vignette ONLY for top badge contrast (leaves 85% of artwork 100% pure & vivid!)
+      const topVig = ctx.createLinearGradient(0, 0, 0, 96);
+      topVig.addColorStop(0, 'rgba(6, 10, 22, 0.72)');
+      topVig.addColorStop(1, 'rgba(6, 10, 22, 0)');
+      ctx.fillStyle = topVig;
+      ctx.fillRect(0, 0, W, 96);
+      ctx.restore();
     } else {
       paintMotif();
     }
+
+    // 2. Crisp Editorial Footer Dock (Bottom 33% of the 3D Card)
+    ctx.fillStyle = isNight ? '#0B1222' : '#FFFFFF';
+    ctx.fillRect(0, footerY, W, footerH);
+
+    // Subtle hairline divider between visual showcase & footer
+    ctx.fillStyle = isNight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(15, 23, 42, 0.1)';
+    ctx.fillRect(0, footerY, W, 2);
+
+    // Top accent bar
+    ctx.fillStyle = project.accent;
+    ctx.fillRect(0, 0, W, 9);
 
     const accentInk = isNight ? '#93C5FD' : project.accent;
     const primaryInk = isNight ? '#F8FAFC' : '#0B0E14';
     const secondaryInk = isNight ? '#CBD5E1' : '#334155';
     const mutedInk = isNight ? '#94A3B8' : '#475569';
 
-    // Top accent rule
-    ctx.fillStyle = project.accent;
-    ctx.fillRect(0, 0, W, 10);
-
-    // Top metadata bar
-    ctx.fillStyle = accentInk;
-    ctx.font = '600 24px "IBM Plex Mono", monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      `${project.indexLabel} / ${String(tunnelProjects.length).padStart(2, '0')}   |   ${project.category.toUpperCase()}`,
-      52,
-      66,
-    );
-
-    ctx.fillStyle = secondaryInk;
-    ctx.textAlign = 'right';
-    const modeTag = project.experienceMode === '3c-plus' ? 'PORTAL STORY' : 'CASE STUDY';
-    ctx.fillText(`${project.year}   |   ${modeTag}`, W - 52, 66);
-
-    // Center hero title
-    ctx.textAlign = 'center';
-    ctx.fillStyle = primaryInk;
-    const upper = project.title.toUpperCase();
-    const fontSize = upper.length > 16 ? 68 : 84;
-    ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
-    const words = upper.split(' ');
-    if (words.length >= 2 && ctx.measureText(upper).width > W - 150) {
-      const mid = Math.ceil(words.length / 2);
-      ctx.fillText(words.slice(0, mid).join(' '), W * 0.5, H * 0.5 - 12);
-      ctx.fillText(words.slice(mid).join(' '), W * 0.5, H * 0.5 + fontSize * 0.95);
-    } else {
-      ctx.fillText(upper, W * 0.5, H * 0.5 + 20);
-    }
-
-    ctx.fillStyle = secondaryInk;
-    ctx.font = '600 28px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(project.subtitle, W * 0.5, H - 132);
-
-    // Stack chips & Inspect CTA
-    ctx.fillStyle = mutedInk;
-    ctx.font = '500 20px "IBM Plex Mono", monospace';
-    ctx.fillText(project.stack.slice(0, 4).join('  ·  '), W * 0.5, H - 72);
-
-    ctx.fillStyle = accentInk;
+    // Top-left index & category badge pill
+    const leftBadge = `${project.indexLabel} / ${String(tunnelProjects.length).padStart(2, '0')}  ·  ${project.category.toUpperCase()}`;
     ctx.font = '600 20px "IBM Plex Mono", monospace';
-    const ctaText =
+    const lw = ctx.measureText(leftBadge).width + 32;
+    drawRoundedRect(ctx, 28, 24, lw, 40, 20);
+    ctx.fillStyle = 'rgba(9, 14, 28, 0.78)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#F8FAFC';
+    ctx.textAlign = 'left';
+    ctx.fillText(leftBadge, 44, 51);
+
+    // Top-right year & mode badge pill
+    const modeTag = project.experienceMode === '3c-plus' ? 'PORTAL STORY' : 'CASE STUDY';
+    const rightBadge = `${project.year}  ·  ${modeTag}`;
+    const rw = ctx.measureText(rightBadge).width + 32;
+    drawRoundedRect(ctx, W - 28 - rw, 24, rw, 40, 20);
+    ctx.fillStyle =
       project.experienceMode === '3c-plus'
-        ? 'CLICK TO ENTER PORTAL STORY ->'
-        : 'CLICK TO READ CASE STUDY ->';
-    ctx.fillText(ctaText, W * 0.5, H - 32);
+        ? hexToRgba(project.accent, 0.92)
+        : 'rgba(9, 14, 28, 0.78)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'right';
+    ctx.fillText(rightBadge, W - 44, 51);
+
+    // Footer Left: Bold Project Title + Subtitle + Stack
+    ctx.textAlign = 'left';
+    ctx.fillStyle = primaryInk;
+    ctx.font = '800 44px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(project.title, 42, footerY + 66);
+
+    ctx.fillStyle = secondaryInk;
+    ctx.font = '500 23px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(project.subtitle, 42, footerY + 108);
+
+    ctx.fillStyle = mutedInk;
+    ctx.font = '500 18px "IBM Plex Mono", monospace';
+    ctx.fillText(project.stack.slice(0, 4).join('  ·  '), 42, footerY + 166);
+
+    // Footer Right: Crisp CTA Pill
+    const ctaLabel =
+      project.experienceMode === '3c-plus' ? 'OPEN PORTAL ->' : 'CASE STUDY ->';
+    ctx.font = '700 20px "IBM Plex Mono", monospace';
+    const cw = ctx.measureText(ctaLabel).width + 44;
+    const cx = W - 42 - cw;
+    const cy = footerY + 132;
+    drawRoundedRect(ctx, cx, cy, cw, 52, 26);
+    ctx.fillStyle = project.experienceMode === '3c-plus' ? project.accent : isNight ? '#1E293B' : '#0B0E14';
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.fillText(ctaLabel, cx + cw * 0.5, cy + 33);
+
+    // Subtle accent dot next to title
+    ctx.fillStyle = accentInk;
 
     texture.needsUpdate = true;
   };
