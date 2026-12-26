@@ -421,6 +421,18 @@ export function App() {
   const activeCard = hoveredProject ?? telemetry.nearestProject;
   const activeCorridor = corridorStack[corridorStack.length - 1]?.corridor ?? null;
   const inTour = Boolean(activeCorridor);
+  const anyModalOpen = dialogOpen || indexOpen || Boolean(storyModal);
+
+  // Pause Lenis smooth-wheel while any native <dialog> is open so wheel scrolls the dialog, not the plane!
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (anyModalOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [anyModalOpen]);
   const showIntroOverlay = telemetry.progress < 0.055 && !activeProject && !inTour;
   const showFlightHud = !inEditorial && !activeProject && !inTour;
   const showGoldenBanner = !inEditorial && telemetry.progress > 0.87 && !activeProject && !inTour;

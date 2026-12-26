@@ -89,6 +89,7 @@ export function StoryCardModal({
       ref={dialogRef}
       className="case-dialog"
       aria-labelledby="story-modal-title"
+      data-lenis-prevent=""
       style={
         {
           '--case-accent': accent,

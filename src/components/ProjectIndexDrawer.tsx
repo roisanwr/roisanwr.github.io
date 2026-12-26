@@ -101,6 +101,7 @@ export function ProjectIndexDrawer({ isOpen, onClose, onSelectProject }: Project
       ref={dialogRef}
       className="index-dialog"
       aria-labelledby="index-dialog-title"
+      data-lenis-prevent=""
       {...({ closedby: 'any' } as Record<string, string>)}
     >
       <div className="index-shell">

@@ -158,6 +158,7 @@ export function ProjectDialog({ project, isOpen, onClose, onNavigate }: ProjectD
       ref={dialogRef}
       className="case-dialog"
       aria-labelledby="case-dialog-title"
+      data-lenis-prevent=""
       style={
         project
           ? ({
