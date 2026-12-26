@@ -1170,7 +1170,7 @@ button:disabled {
 
 /* Contact Finale */
 .contact-section {
-  background: var(--ink-primary);
+  background: #0b0e14;
   color: #ffffff;
   padding: clamp(72px, 9vw, 116px) 0 40px;
 }
