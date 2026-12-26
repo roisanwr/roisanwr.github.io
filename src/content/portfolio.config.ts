@@ -10,14 +10,11 @@
  *   - `year`: '2025' | '2026' | '2027' (otomatis dikelompokkan di bawah tahunnya!)
  *   - `mode`: 'case-study' (klik buka pop-up) ATAU 'portal-story' (klik masuk 3D portal)
  *   - `image`: taruh gambar di `public/images/projects/nama.png` lalu tulis '/images/projects/nama.png'
- *   - `links`: opsional `{ github?: 'https://...', live?: 'https://...' }`
+ *   - `links`: opsional `{ github?: 'https://...', live?: 'https://...' }` (hanya repo Public!)
  *   - `deepDive`: opsional, isi jika ingin kartu 02 Architecture punya Nested 3D Portal!
  *
- * Rumus otomatis (`src/lib/autoLayout.ts`) akan menghitung sendiri:
- *   - Nomor urut (01, 02, ...)
- *   - Jarak lintasan 3D (`u`)
- *   - Posisi kiri-kanan bergantian (`side`)
- *   - Ketinggian pesawat (`altitudeFt`)
+ * Rumus otomatis (`src/lib/autoLayout.ts`) menghitung sendiri:
+ *   - Nomor urut (01, 02, ...), jarak lintasan 3D (`u`), posisi kiri-kanan (`side`), & ketinggian (`FT`)
  * ============================================================================
  */
 
@@ -90,7 +87,6 @@ export interface EraConfigItem {
   chapter: string;
   subtitle: string;
   accent: string;
-  /** Opsional: milestone text plaque untuk era sebelum proyek (seperti 2021-2023 & 2024) */
   milestone?: {
     id: string;
     title: string;
@@ -127,17 +123,17 @@ export interface SkillGroup {
 export const PROFILE_CONFIG = {
   fullName: 'Taqiyuddin Rois Anwar',
   shortName: 'Rois Anwar',
-  role: 'Full-Stack Engineer, Local AI Builder & 3D Web Developer',
-  headline: 'Full-stack systems, local AI pipelines, and interactive 3D web.',
+  role: 'Full-Stack Engineer, AI Systems Builder & 3D Web Developer',
+  headline: 'Full-stack systems, multi-agent AI, and real-time 3D web.',
   subheadline:
-    'I build Go and Laravel backends, React interfaces, local Qdrant RAG tools, and real-time WebGL experiences in Jakarta. Scroll to fly through five years of shipped work from 2021 to 2026.',
+    'I build Go and Laravel backends, React and Next.js interfaces, local LangGraph + Qdrant pipelines, and Blender WebGL experiences in Jakarta. Scroll to fly through five years of shipped software.',
   location: 'Jakarta, Indonesia',
-  availability: 'Available for full-stack, AI systems, and interactive 3D web roles',
+  availability: 'Available for full-stack, AI engineering, and interactive 3D web roles',
   photo: '/images/fotoku.jpeg',
   introStats: [
-    { value: '9 Systems', label: 'Shipped 2025-2026' },
-    { value: 'Top 10', label: 'National AI Chatbot' },
-    { value: '3.6 GPA', label: 'Politeknik STMI' },
+    { value: '2,388+', label: 'GitHub Contribs / Yr' },
+    { value: '49 Repos', label: 'Go · Laravel · AI · 3D' },
+    { value: 'Top 10', label: 'AI Chatbot · 3.6 GPA' },
   ] as IntroStatItem[],
   education: {
     institution: 'Politeknik STMI Jakarta',
@@ -151,11 +147,12 @@ export const PROFILE_CONFIG = {
     whatsappUrl: 'https://wa.me/6281298191151',
     githubUrl: 'https://github.com/roisanwr',
     githubHandle: 'github.com/roisanwr',
+    linkedinUrl: 'https://linkedin.com/in/roisanwar/',
     instagramUrl: 'https://instagram.com/roisanwr',
   },
   bio: [
-    'I build software across the stack: Go and Laravel backends, React and TypeScript interfaces, local vector-backed AI pipelines, and real-time 3D scenes in Blender and Three.js.',
-    'From leading student organizations and teaching UI/UX to shipping automotive factory ERPs and multi-tenant SaaS platforms, every project along this flight path solves a concrete operational problem.',
+    'I engineer software from database schema to 3D viewport: Go and Laravel backends, Next.js and React 19 frontends, local LangGraph and Qdrant AI pipelines, plus procedural 3D scenes in Blender and Three.js.',
+    'At PT Mada Wikri Tunggal and across independent SaaS builds, I replace manual spreadsheets and fragile workflows with traceable factory ERPs, multi-tenant platforms, and local-first AI tools.',
   ],
   experiences: [
     {
@@ -165,9 +162,9 @@ export const PROFILE_CONFIG = {
       period: 'Feb 2026 - Present',
       location: 'Jakarta, Indonesia',
       highlights: [
-        'Built a centralized full-stack production tracking system replacing paper-based plant logs.',
-        'Translated factory floor requirements into relational schemas and live operational dashboards.',
-        'Supported plant IT operations, local network reliability, and internal multimedia production.',
+        'Shipped automotive factory systems (S2S Manufacturing ERP, Bel System paging, Permit Monitoring, and e-Tiket QR attendance) serving plant operations and clients including AHM and INOAC.',
+        'Replaced paper shop-floor logs with Laravel 12, MySQL 8, and Alpine.js dashboards tracking live OEE, QR lot lineage, and automated WhatsApp alerts.',
+        'Supported plant IT operations, network monitoring, and internal programmatic video and multimedia tooling.',
       ],
     },
     {
@@ -177,8 +174,8 @@ export const PROFILE_CONFIG = {
       period: 'Oct 2024 - Jan 2025',
       location: 'Indonesia',
       highlights: [
-        'Led a 3-person team shipping an attendance and automated payroll web app in native PHP.',
-        'Replaced manual supervisor spreadsheets with a relational database and monthly payroll calculation rules.',
+        'Led a 3-person team shipping an attendance, construction ERP, and automated payroll web app in PHP and MySQL.',
+        'Replaced manual field supervisor spreadsheets with a relational database and automated monthly payroll rules.',
       ],
     },
     {
@@ -188,12 +185,18 @@ export const PROFILE_CONFIG = {
       period: 'Jul 2024 - 2025',
       location: 'Indonesia',
       highlights: [
-        'Wrote and taught a practical curriculum covering UI/UX wireframing, graphic design, and video editing.',
-        'Mentored junior high students from initial interface sketches to finished digital projects.',
+        'Wrote and taught a hands-on curriculum covering UI/UX wireframing, graphic design, and video editing.',
+        'Mentored junior high students from early interface sketches to finished digital products.',
       ],
     },
   ] as ExperienceItem[],
   recognitions: [
+    {
+      year: '2026',
+      title: 'IBM AI Builders Challenge: ArcWright',
+      organization: 'IBM Granite & IBM Bob',
+      detail: 'Built a 5-phase, 9-agent LangGraph writers room backed by 9,270 Qdrant semantic chunks from 28 storytelling books.',
+    },
     {
       year: '2024',
       title: 'Top 10 Finalist, Indonesian Chatbot Championship Challenge',
@@ -210,19 +213,19 @@ export const PROFILE_CONFIG = {
   skills: [
     {
       category: 'Languages',
-      items: ['TypeScript', 'JavaScript', 'Go', 'PHP', 'Python', 'SQL', 'HTML / CSS'],
+      items: ['TypeScript', 'JavaScript', 'Go', 'PHP', 'Python', 'Dart', 'SQL'],
     },
     {
       category: 'Frameworks & 3D Web',
-      items: ['React 19', 'Next.js', 'Laravel 12', 'Go Fiber', 'Three.js / R3F', 'Tailwind CSS', 'Prisma ORM'],
+      items: ['React 19', 'Next.js 16', 'Laravel 12', 'Go Chi & Fiber', 'Three.js / R3F', 'Expo / React Native', 'Tailwind v4', 'Prisma 7'],
     },
     {
-      category: 'Data, AI & Infrastructure',
-      items: ['PostgreSQL', 'MySQL', 'Supabase', 'Qdrant Vector DB', 'Local LLMs & RAG', 'TensorFlow / Keras', 'Docker', 'Linux'],
+      category: 'AI, Data & Infrastructure',
+      items: ['PostgreSQL 17', 'MySQL 8', 'Qdrant Vector DB', 'LangGraph & FastAPI', 'IBM Granite & Local LLMs', 'TensorFlow / Keras', 'MediaPipe / OpenCV', 'Docker'],
     },
     {
-      category: 'Creative & 3D Production',
-      items: ['Blender 3D', 'UI/UX Design', 'Motion & Video Editing', 'Interactive Prototyping'],
+      category: 'Creative & Programmatic Media',
+      items: ['Blender 5.2', 'Remotion 4', 'HyperFrames', 'UI/UX Systems', 'OKLCH Theming'],
     },
   ] as SkillGroup[],
   languages: ['Indonesian (Fluent)', 'English (Conversational)', 'Arabic Fushah (Conversational)'],
@@ -257,14 +260,14 @@ export const ERAS_CONFIG: EraConfigItem[] = [
     id: 'gate-2025',
     year: '2025',
     chapter: 'SYSTEMS & ML',
-    subtitle: 'Factory Broadcasts & Quantitative Forecasting',
+    subtitle: 'Factory Hybrid Audio Paging & Deep LSTM Forecasting',
     accent: '#0F766E',
   },
   {
     id: 'gate-2026',
     year: '2026',
     chapter: 'ENTERPRISE & AI',
-    subtitle: 'Factory ERP, Local RAG & Multi-Tenant SaaS',
+    subtitle: 'Automotive ERP, 9-Agent Local RAG & Multi-Tenant SaaS',
     accent: '#1A2FFB',
   },
 ];
@@ -273,51 +276,54 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
   {
     id: 'bel-system',
     title: 'Bel System',
-    subtitle: 'Industrial Digital Paging & AI TTS Broadcast',
+    subtitle: 'Hybrid Factory Audio Paging & WhatsApp Dispatch',
     year: '2025',
     category: 'Enterprise ERP',
-    role: 'Full-Stack Developer',
+    role: 'Full-Stack Developer · PT Mada Wikri Tunggal',
     accent: '#1D4ED8',
     surfaceTint: '#EFF6FF',
     mode: 'case-study',
     motif: 'audio',
     summary:
-      'Web-based industrial paging platform built for factory floors, pairing automated VoiceRSS Text-to-Speech announcements with instant WhatsApp supervisor alerts.',
+      'Web-based factory floor paging platform replacing manual plant bells with zero-latency concatenated voice clips, VoiceRSS AI fallback, and instant WhatsApp group alerts.',
     architecture:
-      'Laravel 10 and MySQL 8 backend connecting VoiceRSS speech synthesis, Fonnte WhatsApp delivery, and printable PDF shift logbooks.',
+      'Laravel and MySQL backend with a Hybrid Audio Engine that concatenates local MP3 clips first, falls back to VoiceRSS Indonesian TTS ("Intan") with number-to-word conversion, and dispatches Fonnte WhatsApp alerts.',
     highlights: [
-      'Automated zone voice paging driven by VoiceRSS AI Text-to-Speech.',
-      'Instant WhatsApp alerts via Fonnte notifying floor supervisors on trigger events.',
-      'Centralized shift broadcast scheduling with exportable PDF audit records.',
+      'Zero-latency Hybrid Audio Engine prioritizes pre-recorded MP3 clips and falls back to VoiceRSS AI TTS for dynamic HRD name calls.',
+      'Automatic Indonesian number-to-text conversion ("Mesin 5" -> "Mesin lima") plus post-playback temp audio cleanup.',
+      'Real-time WhatsApp group escalation via Fonnte with delivery logs and hourly/daily/monthly analytics.',
     ],
-    stack: ['Laravel 10', 'PHP 8.1', 'MySQL 8', 'VoiceRSS TTS', 'Fonnte WhatsApp API'],
+    stack: ['Laravel', 'PHP 8.2', 'MySQL', 'VoiceRSS TTS AI', 'Fonnte WhatsApp API'],
   },
   {
     id: 'bbca-forecast',
-    title: 'BBCA Return Forecast',
-    subtitle: 'Hybrid ARIMA & LSTM Quantitative Stock Model',
+    title: 'Asset Price LSTM',
+    subtitle: 'Multi-Asset Deep Learning Forecasting Dashboard',
     year: '2025',
     category: 'AI & Data',
-    role: 'Data Science & ML Developer',
+    role: 'ML & Full-Stack Developer',
     accent: '#0F766E',
     surfaceTint: '#F0FDFA',
     mode: 'case-study',
     motif: 'forecast',
+    links: {
+      github: 'https://github.com/roisanwr/Asset-Price-Prediction-using-LSTM',
+    },
     summary:
-      'Time-series forecasting study predicting daily stock returns for Bank Central Asia (BBCA) by benchmarking statistical ARIMA baselines against multi-layer LSTM networks.',
+      'Quantitative forecasting web app serving five trained LSTM neural networks for Indonesian equities, US tech stocks, and crypto (BBCA.JK, BBRI.JK, AAPL, NVDA, BTC-USD).',
     architecture:
-      'Python financial preprocessing pipeline pairing stationarity diagnostics and sliding-window features with TensorFlow/Keras LSTM models.',
+      'Python Flask server loading saved TensorFlow/Keras .h5 models and MinMaxScaler .pkl pipelines over live yfinance market feeds, rendered in Chart.js.',
     highlights: [
-      'Structured historical market preprocessing, return normalization, and stationarity checks.',
-      'Direct empirical benchmark between classical ARIMA and multi-layer LSTM networks.',
-      'Reproducible quantitative backtesting workflow built for daily return evaluation.',
+      'Trains and serves five dedicated LSTM sequence models (BBCA.JK, BBRI.JK, AAPL, NVDA, BTC-USD) with matched scalers.',
+      'Pulls live market series via yfinance and benchmarks statistical ARIMA baselines against multi-layer LSTM networks.',
+      'Interactive Flask + Chart.js web dashboard visualizing historical closes alongside predicted return curves.',
     ],
-    stack: ['Python', 'TensorFlow', 'Keras', 'ARIMA', 'LSTM', 'Pandas', 'Scikit-learn'],
+    stack: ['Python', 'Flask', 'TensorFlow / Keras', 'LSTM & ARIMA', 'yfinance', 'Scikit-learn', 'Chart.js'],
   },
   {
     id: 'mykanz',
     title: 'MyKanz',
-    subtitle: 'Personal Finance & Live Investment Tracker',
+    subtitle: 'Personal Finance, Live Portfolio & Mobile Companion',
     year: '2026',
     category: 'Product App',
     role: 'Creator & Full-Stack Developer',
@@ -326,21 +332,25 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     mode: 'portal-story',
     motif: 'finance',
     image: '/images/projects/MyKanz.png',
+    links: {
+      live: 'https://mykanz.vercel.app',
+      github: 'https://github.com/roisanwr/mykanz',
+    },
     summary:
-      'Personal finance and multi-wallet tracker combining live pricing for equities, crypto, and gold with automated expense logging.',
+      'Multi-wallet finance and investment tracker spanning web and Expo mobile, pairing live pricing for stocks, crypto, and gold with automated Gmail Push and Telegram expense ingestion.',
     architecture:
-      'Next.js and Prisma application with a Smart Wallet Routing pipeline that parses Gmail Push notifications and Telegram bot messages into ledger entries.',
+      'Next.js 16, React 19, and Prisma 7 over PostgreSQL with Gmail Push webhooks, scheduled watch renewal crons, Telegram bot ingestion, OpenAI parsing, and an Expo 57 React Native companion.',
     highlights: [
-      'Unified cash-flow ledger across multiple wallets with savings goal tracking.',
-      'Live-pricing portfolio dashboard tracking equities, cryptocurrencies, and gold.',
-      'Smart Wallet Routing automating expense logging from Gmail Push and Telegram Bot.',
+      'Unified fiat and asset ledgers tracking wallets, budgets, savings goals, equities, crypto, and gold.',
+      'Automated transaction ingestion via Gmail Push webhooks (/api/webhook/gmail-push) and Telegram Bot.',
+      'Cross-platform build with a dedicated Expo 57 / React Native mobile companion (mykanz_mobile).',
     ],
-    stack: ['Next.js', 'Prisma ORM', 'TypeScript', 'Gmail Push API', 'Telegram Bot'],
+    stack: ['Next.js 16', 'React 19', 'Prisma 7', 'PostgreSQL', 'Expo / React Native', 'Gmail Push API', 'OpenAI SDK'],
   },
   {
     id: 'bitmove',
     title: 'BitMove',
-    subtitle: 'Gamified Fitness & Daily Mission Platform',
+    subtitle: 'Life-RPG Fitness Quests & Discipline Tracker',
     year: '2026',
     category: 'Product App',
     role: 'Full-Stack Developer',
@@ -349,153 +359,161 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     mode: 'case-study',
     motif: 'fitness',
     image: '/images/projects/Bitmove.png',
+    links: {
+      live: 'https://bitmove.vercel.app',
+      github: 'https://github.com/roisanwr/BitMove',
+    },
     summary:
-      'Gamified workout and habit tracker turning daily training programs into structured quests, streaks, and weekly discipline charts.',
+      'Gamified workout and habit tracker converting daily training programs into XP, levels, streaks, and redeemable reward points with automated daily and weekly cycle resets.',
     architecture:
-      'Next.js and React frontend backed by Next-Auth, Prisma ORM, and Supabase PostgreSQL with Recharts consistency analytics.',
+      'Next.js 16, React 19, Prisma 7, and Supabase PostgreSQL secured with NextAuth v5, paired with automated reset cron endpoints and Recharts analytics.',
     highlights: [
-      'Quest-driven daily workout progression tracking discipline quotas and streaks.',
-      'Relational training schema and session auth built on Next-Auth, Prisma, and Supabase.',
-      'Interactive Recharts visualizations surfacing weekly consistency trends.',
+      'Life-RPG progression schema tracking player levels, current XP, reward point logs, and max streaks.',
+      'Structured exercise library and custom training programs with automated daily and weekly cron resets.',
+      'Responsive Tailwind CSS v4 interface with SWR caching and interactive Recharts consistency graphs.',
     ],
-    stack: ['Next.js', 'React', 'Next-Auth', 'Prisma', 'Supabase PostgreSQL', 'Recharts'],
+    stack: ['Next.js 16', 'React 19', 'Prisma 7', 'Supabase PostgreSQL', 'NextAuth v5', 'Tailwind v4', 'Recharts'],
   },
   {
     id: 'permit-portal',
     title: 'Permit & Compliance Portal',
-    subtitle: 'Multi-Plant Permit Monitoring & Expiry Alerts',
+    subtitle: 'Zero-Expired-Permit Multi-Plant HSE Monitoring',
     year: '2026',
     category: 'Enterprise ERP',
-    role: 'Full-Stack Developer',
+    role: 'Full-Stack Developer · PT Mada Wikri Tunggal',
     accent: '#B45309',
     surfaceTint: '#FFFBEB',
     mode: 'case-study',
     motif: 'map',
     image: '/images/projects/Monitoring.png',
     summary:
-      'Corporate compliance portal centralizing permit lifecycles across multiple factory plants with geographic maps and scheduled expiry reminders.',
+      'Enterprise HSE compliance platform tracking SIUP, NPWP, SIA, SIO, KIR, K3, and APAR permits across factory plants with interactive floor-plan pins and proactive renewal alerts.',
     architecture:
-      'Laravel backend with Spatie role permissions, Excel exports, interactive site maps, and scheduled jobs sending Email and WhatsApp alerts.',
+      'Laravel 12 and MySQL 8 backend using JSON dynamic custom fields without migrations, XY floor-plan markers, immutable renewal snapshots, and runtime DB-stored SMTP + WhatsApp alerts.',
     highlights: [
-      'Centralized permit tracker monitoring real-time approval status across plant sites.',
-      'Interactive geographic map and compliance progress views for internal audits.',
-      'Scheduled expiration monitoring notifying stakeholders via Email and WhatsApp.',
+      'Dynamic custom fields per permit category stored in MySQL 8 JSON columns and rendered live with Alpine.js.',
+      'Visual XY coordinate markers on factory floor plans plus immutable read-only audit snapshots on every renewal.',
+      'Automated daily lead-time cron with Traffic Light status indicators and runtime DB-configurable SMTP + WhatsApp alerts.',
     ],
-    stack: ['Laravel', 'Spatie RBAC', 'Alpine.js', 'Interactive Maps', 'WhatsApp & Email API'],
+    stack: ['Laravel 12', 'MySQL 8 JSON', 'Spatie RBAC', 'Alpine.js', 'Tailwind CSS', 'WhatsApp & SMTP'],
   },
   {
     id: 'arcwright',
     title: 'ArcWright',
-    subtitle: 'Multi-Layer Local RAG Storytelling & Scripting Studio',
+    subtitle: '9-Agent LangGraph Writers Room & 8-Layer Local RAG',
     year: '2026',
     category: 'AI & Data',
-    role: 'AI Systems & Frontend Engineer',
+    role: 'AI Systems & Frontend Engineer · IBM AI Builders Challenge',
     accent: '#6D28D9',
     surfaceTint: '#F4F0FF',
     mode: 'portal-story',
     motif: 'rag',
+    links: {
+      live: 'https://youtu.be/1eiolJgwbFk',
+      github: 'https://github.com/roisanwr/Arcwright',
+    },
     summary:
-      'Storytelling and script generation studio driven by a five-phase local Retrieval-Augmented Generation pipeline built for controllable long-form output.',
+      'Virtual writers room built for the IBM AI Builders Challenge that turns lived moments into publication-ready scripts via a 5-phase, 9-agent LangGraph workflow backed by 9,270 Qdrant storytelling chunks.',
     architecture:
-      'Local AI stack pairing Qdrant vector search, PDF extraction, semantic document chunking, and local LLMs behind a React SPA with inline ScriptCards.',
+      'Python FastAPI + SSE streaming server orchestrating a 9-agent LangGraph state machine over IBM Granite models and Arcwright Forge (9,270 BGE-M3 1024-d vectors in Qdrant from 28 storytelling books).',
     highlights: [
-      'Five-stage pipeline (Mining, Enriching, Outlining, Validating, Scripting) grounded in source PDFs.',
-      'Local Qdrant vector retrieval and semantic chunking with zero external cloud lock-in.',
-      'Dual developer and chat workspaces featuring modular inline ScriptCards.',
+      '5-phase, 9-agent LangGraph state machine (Story Miner "Yui", Deep Dive, Web Researcher, RAG Librarian, Outline Writer, Validator, Script Writer/Reviser).',
+      'Arcwright Forge 8-layer RAG pipeline indexing 28 mastercraft storytelling books (McKee, Campbell, Snyder, Truby) into 9,270 Qdrant vectors.',
+      '0-50 Validator debate loop (scores under 35 loop back to Story Miner, max 3 rounds; 35+ triggers Human-in-the-Loop approval) with inline ScriptCards.',
     ],
-    stack: ['React', 'Qdrant', 'Local LLMs', 'Python', 'RAG Pipeline', 'PDF Extraction'],
+    stack: ['Python FastAPI', 'LangGraph', 'Qdrant (9,270 chunks)', 'BGE-M3 Embeddings', 'IBM Granite', 'React / TypeScript'],
     deepDive: {
       id: 'arcwright-rag-deep-dive',
-      breadcrumbLabel: '5-Phase Local RAG',
-      skyTitle: 'LOCAL RAG PIPELINE',
-      skySubtitle: 'Mining -> Enriching -> Outlining -> Validating -> Scripting',
+      breadcrumbLabel: '9-Agent Local RAG',
+      skyTitle: 'ARCWRIGHT FORGE',
+      skySubtitle: '9,270 Qdrant Chunks · 9-Agent LangGraph · 0-50 Validator Loop',
       accent: '#4F46E5',
       surfaceTint: '#EEF2FF',
-      ctaLabel: 'ENTER NESTED PORTAL: 5-PHASE RAG ->',
+      ctaLabel: 'ENTER NESTED PORTAL: 9-AGENT RAG ->',
       stages: [
         {
-          id: 'rag-01-ingestion',
-          shortLabel: '01 PDF & Chunking',
-          kicker: 'STAGE 01 // INGESTION',
-          title: 'Semantic PDF Mining',
-          subtitle: 'Extracting clean narrative evidence locally',
+          id: 'rag-01-forge',
+          shortLabel: '01 8-Layer Forge',
+          kicker: 'STAGE 01 // ARCWRIGHT FORGE',
+          title: '28 Books -> 9,270 Qdrant Vectors',
+          subtitle: '8-layer semantic chunking with GPU topic-shift detection',
           summary:
-            'Research PDFs and reference drafts are parsed locally into overlapping semantic chunks with page citations before embedding.',
+            'Arcwright Forge ingests 28 storytelling mastercraft books (McKee, Campbell, Snyder, Truby) through 8 refinement layers into 9,270 1024-d BGE-M3 vectors in Qdrant.',
           flowSummary:
-            'PDF Upload -> Layout-Aware Extraction -> Semantic Chunking -> Local Embeddings -> Qdrant Vector Index',
+            '28 PDFs -> Extract & Cleanup -> Boundary Detection -> LLM Strategy -> GPU Cosine Topic-Shift Refinement -> Contextual Enhancement -> 9,270 BGE-M3 Vectors in Qdrant',
           flowNodes: [
-            { label: 'PDF PARSER', detail: 'Layout-Aware Text' },
-            { label: 'CHUNKER', detail: 'Semantic Windows' },
-            { label: 'QDRANT DB', detail: 'Local Vector Index' },
+            { label: '28 BOOKS', detail: 'McKee & Truby' },
+            { label: '8-LAYER FORGE', detail: 'GPU Topic-Shift' },
+            { label: 'QDRANT DB', detail: '9,270 BGE-M3' },
           ],
-          tags: ['Python', 'Qdrant', 'PDF Extraction', 'Semantic Chunking'],
+          tags: ['Python', 'Qdrant', 'BGE-M3 1024-d', 'GPU Cosine Similarity'],
           modalLead:
-            'Long-form scriptwriting fails when LLMs invent facts or lose track of source files. ArcWright indexes every reference PDF locally into Qdrant first.',
+            'Naive fixed-size PDF chunking cuts narrative concepts in half. Arcwright Forge runs an 8-layer pipeline with GPU cosine-similarity topic-shift detection to preserve complete craft principles.',
           modalBullets: [
-            'Keeps chapter headers and page numbers attached so every script claim stays traceable.',
-            'Runs 100% locally on Qdrant with zero cloud token bills or document leakage.',
-            'Indexes new workspace documents incrementally without rebuilding the whole database.',
+            'Indexes 28 foundational screenwriting and storytelling books into 9,270 high-precision semantic chunks.',
+            'Uses 1024-dimensional BGE-M3 embeddings stored locally in Qdrant for sub-second craft retrieval.',
+            'Contextual LLM enhancement attaches book, chapter, and narrative technique metadata to every chunk.',
           ],
         },
         {
           id: 'rag-02-mining-enrich',
           shortLabel: '02 Mine & Enrich',
           kicker: 'STAGE 02 // PHASES 1-2',
-          title: 'Mining & Enriching Context',
-          subtitle: 'Separating fact retrieval from narrative expansion',
+          title: 'Story Miner "Yui" & 5-Angle Enricher',
+          subtitle: 'Socratic interviewing before drafting a single line',
           summary:
-            'Phase 1 mines verified facts from Qdrant while Phase 2 expands pacing, analogies, and visual hooks without inventing claims.',
+            'Phase 1 interviews the creator with Socratic prompts ("Yui") to extract raw lived moments, then Phase 2 runs 5-perspective Deep Dive and Web Researcher agents.',
           highlights: [
-            'Phase 1 (Mining): Queries top-K semantic chunks to pull grounded facts and quotes.',
-            'Phase 2 (Enriching): Expands mined facts into dramatic beats while keeping sources intact.',
-            'Intermediate JSON outputs let writers inspect or override every stage.',
+            'Phase 1 (Mining): Story Miner "Yui" extracts concrete memories, stakes, and emotional turns.',
+            'Phase 2 (Enriching): Deep Dive (5 perspectives) and Web Researcher ground the story in real context.',
+            'All agents read and write through a shared typed LangGraph ArcwrightState blackboard.',
           ],
-          tags: ['RAG Pipeline', 'Local LLMs', 'Structured Output'],
+          tags: ['LangGraph', 'IBM Granite 3.1', 'Multi-Agent'],
           modalLead:
-            'Single-shot prompting produces thin prose on long scripts. Splitting factual Mining from creative Enriching keeps factual density high.',
+            'Asking one LLM to invent a script from a two-line prompt produces generic clichés. ArcWright separates human story mining from multi-perspective enrichment.',
           modalBullets: [
-            'Mining pulls only verifiable statements, numbers, and citations from Qdrant.',
-            'Enriching turns dry facts into story beats, analogies, and visual cues.',
-            'Every stage writes inspectable JSON editable inside the React developer workspace.',
+            'Socratic Story Miner pulls authentic personal anecdotes before any structure is imposed.',
+            '5-perspective Deep Dive examines tension, audience payoff, counter-arguments, and visual hooks.',
+            'Streams real-time agent thoughts and phase transitions over FastAPI Server-Sent Events (SSE).',
           ],
         },
         {
-          id: 'rag-03-outline-validate',
-          shortLabel: '03 Outline & Validate',
+          id: 'rag-03-validator',
+          shortLabel: '03 0-50 Validator',
           kicker: 'STAGE 03 // PHASES 3-4',
-          title: 'Outlining & Evidence Validation',
-          subtitle: 'Automated fact-checking gate before scripting',
+          title: 'RAG Outliner & Debate Validation Loop',
+          subtitle: 'Automated 0-50 rubric gate with max 3 debate rounds',
           summary:
-            'Phase 3 locks the beat-by-beat narrative outline, then Phase 4 cross-checks every beat against Qdrant source chunks.',
+            'RAG Librarian + Outline Writer craft beat sheets grounded in Qdrant craft theory, then the Validator scores 0-50 across 5 criteria before Human-in-the-Loop approval.',
           highlights: [
-            'Phase 3 (Outlining): Structures hook timing, act transitions, and closing payoff.',
-            'Phase 4 (Validating): Flags unsupported claims before prose generation begins.',
-            'Reduces manual rewrite cycles during long-form video scripting.',
+            'Scores outlines 0-50 across 5 narrative criteria using IBM Granite Guard & Instruct.',
+            'Scores below 35 trigger an autonomous debate loop back to Story Miner (up to 3 rounds).',
+            'Scores 35+ pause at a Human-in-the-Loop gate so the writer approves the beat sheet before scripting.',
           ],
-          tags: ['Validation Gate', 'Qdrant', 'Prompt Chaining'],
+          tags: ['IBM Granite Guard', 'Debate Loop', 'Human-in-the-Loop'],
           modalLead:
-            'The Validation stage acts as an automated editor: it checks every outline beat against stored Qdrant snippets and flags gaps before drafting.',
+            'Instead of blindly generating weak scripts, ArcWright forces its agents to debate and revise any outline scoring below 35/50 before asking the human creator to approve.',
           modalBullets: [
-            'Verifies narrative flow from opening hook to closing payoff.',
-            'Cross-checks claims against source chunks to block fabricated statistics.',
-            'Surfaces pass/warn status directly in the workspace UI.',
+            'RAG Librarian retrieves matching narrative structures directly from the 9,270 Qdrant chunks.',
+            'Validator critiques weak hooks or flat pacing and routes targeted feedback back to Phase 1.',
+            'Human-in-the-Loop gate gives the writer final control over beats before Phase 5 drafting.',
           ],
         },
         {
           id: 'rag-04-scriptcards',
-          shortLabel: '04 ScriptCards UI',
+          shortLabel: '04 ScriptCards',
           kicker: 'STAGE 04 // PHASE 5',
-          title: 'Inline ScriptCards Studio',
-          subtitle: 'Modular final scripting in a React SPA',
+          title: 'Inline ScriptCards & Live Revision',
+          subtitle: 'Multi-format scripts for YouTube, TikTok, Podcast & Blog',
           summary:
-            'Phase 5 streams modular inline ScriptCards inside the workspace so writers can edit or re-roll individual scenes independently.',
-          tags: ['React SPA', 'Inline ScriptCards', 'Local LLMs', 'Qdrant', 'Python', 'RAG Pipeline'],
+            'Phase 5 pairs Script Writer and Script Reviser agents streaming modular inline ScriptCards into the React SPA so creators tune scenes individually.',
+          tags: ['FastAPI SSE', 'React / TypeScript', 'Inline ScriptCards', 'IBM Granite'],
           modalLead:
-            'Instead of dumping a wall of chat text, Phase 5 streams structured ScriptCards where each scene can be edited, re-rolled, or locked on its own.',
+            'Phase 5 delivers publication-ready scripts as interactive inline ScriptCards rather than a wall of chat output, supporting per-scene revision without losing voice.',
           modalBullets: [
-            'Dual workspace: Chat mode for fast ideation and Developer mode for inspecting pipeline state.',
-            'Scene-level regeneration preserves surrounding continuity while adjusting tone.',
-            'Produces export-ready scripts grounded in local source documents.',
+            'Dedicated Chat and Developer workspaces expose both clean creative cards and raw LangGraph state.',
+            'Script Reviser refines pacing, hooks, and tone for TikTok, YouTube, Podcast, or Blog formats.',
+            'Live demo video published for the IBM AI Builders Challenge (link in sidebar).',
           ],
         },
       ],
@@ -504,29 +522,29 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
   {
     id: 's2smfg',
     title: 'S2S Manufacturing',
-    subtitle: 'Automotive Factory Floor ERP & QR Traceability',
+    subtitle: 'Automotive Factory ERP, MES & QR Lineage',
     year: '2026',
     category: 'Enterprise ERP',
-    role: 'Full-Stack Developer',
+    role: 'Full-Stack Developer · PT Mada Wikri Tunggal',
     accent: '#C2410C',
     surfaceTint: '#FFF3EC',
     mode: 'portal-story',
     motif: 'factory',
     summary:
-      'End-to-end automotive manufacturing ERP digitizing multi-line injection and assembly operations from raw material intake through QC to fleet dispatch.',
+      'End-to-end automotive manufacturing ERP and MES connecting raw material receiving through injection, assembly, multi-tier QC, and GPS fleet dispatch for clients including AHM and INOAC.',
     architecture:
-      'Scan-driven Laravel 12 and MySQL architecture with Livewire and Alpine.js real-time OEE dashboards tracking machine availability, rates, defects, and single-QR lineage.',
+      'Scan-driven Laravel 12, MySQL, and Alpine.js platform paired with companion Flutter Print Bridge and Driver Logistics apps for single-QR traceability and real-time OEE.',
     highlights: [
-      'Single QR code traces every part from raw material intake through injection, assembly, and shipping.',
-      'Live OEE dashboard reporting machine availability, throughput, and defect categories.',
-      'Multi-tier Incoming, IPQC, and customer-specific Outgoing QC workflows with CAPA and GPS fleet dispatch.',
+      'Single finished-good QR traces back to exact production session, machine, mold, operator, QC log, and raw material supplier.',
+      'Shift-by-shift matrix planning with timer-driven sessions tracking live OEE (Availability, Performance, Quality).',
+      'Customer-specific OQC workflows (AHM, INOAC, Export), CAPA tracking, SPK scan-to-dispatch, and Flutter GPS driver tracking.',
     ],
-    stack: ['Laravel 12', 'PHP 8.2', 'MySQL', 'Livewire', 'Alpine.js', 'Tailwind CSS'],
+    stack: ['Laravel 12', 'PHP 8.2', 'MySQL', 'Alpine.js', 'Tailwind CSS', 'Flutter Print & GPS Apps'],
   },
   {
     id: 'kitsu',
     title: 'Kitsu',
-    subtitle: 'Omnichannel Notification Gateway & SSO Portal',
+    subtitle: 'Multi-Workspace Omnichannel Notification Gateway',
     year: '2026',
     category: 'SaaS & Platform',
     role: 'Backend & Platform Engineer',
@@ -535,20 +553,20 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     mode: 'portal-story',
     motif: 'network',
     summary:
-      'Centralized multi-workspace notification gateway enabling SaaS products and plant apps to manage sender sessions and dispatch reliable messages across WhatsApp, Telegram, Discord, and Email.',
+      'Centralized omnichannel notification gateway powering SaaS products (like Membera) and plant apps across WhatsApp, Telegram, Discord, and Email with isolated per-session device stores.',
     architecture:
-      'Workspace -> Scope & App -> Channel Session -> Target Group -> Outbox pipeline built with Go Fiber, PostgreSQL, Next.js 15, and isolated SQLite whatsmeow stores.',
+      'Workspace -> Scope & Application -> Channel Session -> Target Group -> Outbox architecture built in Go Fiber, PostgreSQL (Goose migrations), Next.js 15, Python SDK, and isolated SQLite whatsmeow stores.',
     highlights: [
-      'Isolated per-session WhatsApp device stores preventing cross-tenant state collision.',
-      'Headless QR streaming API plus single-use expiring Hosted Connect Links for white-label onboarding.',
-      'Signed HMAC-SHA256 outbound webhooks tracking delivery, retries, and session health.',
+      'Isolated per-session SQLite whatsmeow device stores (WA_STORE_DIR/<session_id>.db) eliminate cross-tenant WhatsApp collisions.',
+      'Headless SSE QR streaming API (/api/v1/sessions/:id/qr-stream) plus single-use expiring Hosted Connect Links (/connect/<token>).',
+      'Multi-channel Target Group fan-out with signed HMAC-SHA256 webhooks (kts_whsec_...) and replay protection.',
     ],
-    stack: ['Go Fiber', 'Next.js 15', 'PostgreSQL', 'WhatsApp whatsmeow', 'HMAC-SHA256'],
+    stack: ['Go Fiber', 'PostgreSQL', 'Next.js 15', 'Python SDK', 'WhatsApp whatsmeow', 'HMAC-SHA256', 'Docker'],
   },
   {
     id: 'membera',
     title: 'Membera',
-    subtitle: 'Multi-Tenant Gym & Fitness SaaS Platform',
+    subtitle: 'Multi-Tenant B2B Gym & Fitness SaaS Platform',
     year: '2026',
     category: 'SaaS & Platform',
     role: 'System Architect & Full-Stack Developer',
@@ -556,108 +574,111 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     surfaceTint: '#EEF1FF',
     mode: 'portal-story',
     motif: 'architecture',
+    links: {
+      live: 'https://membera-landing.vercel.app',
+    },
     summary:
-      'B2B multi-tenant SaaS platform built for gyms and fitness studios with dual-track authorization, branch quotas, turnstile check-ins, and white-label theming.',
+      'Multi-tenant B2B gym and fitness SaaS featuring Dual-Track Access Control (19 granular permissions + SaaS tier quotas), automated turnstile FIFO check-in, and an OKLCH white-label theme engine.',
     architecture:
-      'Dual-track access control combining Tenant Entitlement gating with granular user RBAC, powered by Go 1.23, PostgreSQL 17, and a React 19 + Vite TypeScript console.',
+      'Go 1.23 + Chi Router v5 + pgxpool + PostgreSQL 17 backend paired with a React 19 + Vite 8 + Tailwind CSS v4 + Zustand 5 + TanStack Query v5 PWA console.',
     highlights: [
-      'Dual-track authorization model uniting Tenant capability entitlements with per-user RBAC permissions.',
-      'Multi-branch quota enforcement and automated turnstile check-in terminals with FIFO session deduction.',
-      'Cascading White-Label Theme Engine propagating platform defaults down to individual tenant branding.',
+      'Dual-Track Access Control (TenantHasCapability && UserHasPermission) pairing Starter/Growth/Enterprise quotas with 19 Tri-Modal RBAC permissions.',
+      'Frontdesk QR turnstile check-in opens gates automatically, tracks locker handovers, and deducts PT quotas in strict FIFO expiration order.',
+      'Cascading HEX-to-OKLCH Tonal Scale Theme Engine propagating platform defaults to tenant staff consoles and member PWAs.',
     ],
-    stack: ['Go 1.23', 'React 19', 'TypeScript', 'Vite', 'Tailwind CSS v4', 'PostgreSQL 17'],
+    stack: ['Go 1.23 (Chi v5)', 'PostgreSQL 17 (pgx)', 'React 19', 'Vite 8', 'Tailwind v4 (OKLCH)', 'TanStack Query v5'],
     deepDive: {
       id: 'membera-auth-deep-dive',
       breadcrumbLabel: 'Dual-Track Auth',
       skyTitle: 'DUAL-TRACK AUTH',
-      skySubtitle: 'Tenant Entitlements x Granular User RBAC in Go 1.23',
+      skySubtitle: 'TenantHasCapability && UserHasPermission in Go 1.23 + Chi v5',
       accent: '#1D4ED8',
       surfaceTint: '#EFF6FF',
       ctaLabel: 'ENTER NESTED PORTAL: DUAL-TRACK AUTH ->',
       stages: [
         {
           id: 'membera-01-entitlements',
-          shortLabel: '01 Tenant Gates',
-          kicker: 'CHALLENGE 01 // SUBSCRIPTION GATING',
-          title: 'Tenant Capability Entitlements',
-          subtitle: 'Isolating paid plan capabilities at the middleware layer',
+          shortLabel: '01 Dual-Track Gate',
+          kicker: 'CHALLENGE 01 // MACRO + MICRO GATING',
+          title: 'Tenant Entitlements x 19 RBAC Permissions',
+          subtitle: 'Decoupling SaaS billing tiers from staff role overrides',
           summary:
-            'Every incoming request first checks what modules the gym tenant has purchased before evaluating individual staff permissions.',
+            'Every Go Chi request checks Macro-Gating (Starter/Growth/Enterprise tier quotas) before Micro-Gating (19 granular permissions via Preset, Override, or Custom Roles).',
           flowSummary:
-            'JWT Claims -> Tenant Context -> Subscription Entitlement Check -> User RBAC Check -> Handler',
+            'JWT + Bcrypt -> Tenant Context -> Macro Tier Entitlement Check -> 19-Permission Tri-Modal RBAC -> PostgreSQL 17 Handler',
           flowNodes: [
-            { label: 'TENANT CTX', detail: 'Workspace Scope' },
-            { label: 'ENTITLEMENT', detail: 'Plan Capabilities' },
-            { label: 'USER RBAC', detail: 'Role Permissions' },
+            { label: 'MACRO GATE', detail: 'Tier & Quotas' },
+            { label: 'TRI-MODAL RBAC', detail: '19 Permissions' },
+            { label: 'PERSONA SIM', detail: '1-Click Audit' },
           ],
-          tags: ['Go 1.23', 'PostgreSQL 17', 'Multi-Tenancy'],
+          tags: ['Go 1.23', 'Chi Router v5', 'pgxpool', 'PostgreSQL 17'],
           modalLead:
-            'In B2B SaaS, role checks alone fail when a tenant downgrades plans. Separating Tenant Entitlements from User RBAC keeps billing and access cleanly decoupled.',
+            'Role checks alone break when a gym downgrades plans. Membera enforces TenantHasCapability && UserHasPermission in middleware plus a 1-click 3-Tier Persona Simulator in the header.',
           modalBullets: [
-            'Enforces branch limits, turnstile hardware modules, and white-label features per tenant tier.',
-            'Prevents privilege leaks when staff belong to multiple gym locations.',
-            'Zero-overhead Go middleware validates both tracks before hitting domain services.',
+            'Enforces branch, staff, and member quotas per SaaS tier (Starter / Growth / Enterprise).',
+            'Tri-Modal RBAC supports Preset Roles, Manual Per-Staff Overrides, and Custom Role Builder on dedicated full-page routes.',
+            'Composite-key PostgreSQL 17 guards prevent cross-tenant data leaks at the SQL layer.',
           ],
         },
         {
           id: 'membera-02-fifo',
           shortLabel: '02 Turnstile FIFO',
-          kicker: 'CHALLENGE 02 // ACCESS TERMINALS',
-          title: 'Turnstile Check-In & FIFO Deduction',
-          subtitle: 'Atomic session deduction under concurrent scans',
+          kicker: 'CHALLENGE 02 // HARDWARE CHECK-IN',
+          title: 'QR Turnstile & FIFO Quota Deduction',
+          subtitle: 'Atomic gate validation and locker handover',
           summary:
-            'Automated gym turnstile terminals verify active memberships and deduct package credits in strict FIFO order using PostgreSQL row locks.',
+            'Frontdesk QR terminals validate active memberships, trigger turnstile gates, log locker keys, and deduct PT session packs strictly by nearest expiration date (FIFO).',
           highlights: [
-            'Atomic SQL transactions prevent double-deduction when members tap twice quickly.',
-            'FIFO ledger always consumes the soonest-expiring session pack first.',
-            'Sub-second check-in feedback designed for front-desk and gate terminals.',
+            'PostgreSQL transactions prevent double-deduction on rapid duplicate QR scans.',
+            'FIFO ledger always consumes the soonest-expiring PT session pack first.',
+            'Handles gate open signals and physical locker handovers in one frontdesk flow.',
           ],
-          tags: ['PostgreSQL 17', 'Row Locking', 'FIFO Ledger'],
+          tags: ['PostgreSQL 17', 'FIFO Ledger', 'Turnstile QR'],
           modalLead:
-            'Physical turnstiles require fast, race-condition-free validation. Membera locks the member balance row inside a single PostgreSQL transaction.',
+            'Physical gym turnstiles demand sub-second, race-condition-free checks. Membera locks the member balance row inside a single PostgreSQL transaction.',
           modalBullets: [
-            'Deducts credits strictly from the earliest-expiring active package.',
-            'Logs every gate entry with branch ID, timestamp, and remaining balance.',
-            'Handles concurrent check-in retries safely without negative balances.',
+            'Consumes credits strictly from the earliest-expiring active package.',
+            'Records branch ID, gate timestamp, and locker assignment atomically.',
+            'Zero-modal full-page ergonomics built for 375px mobile and tablet reception kiosks (44px touch targets).',
           ],
         },
         {
-          id: 'membera-03-whitelabel',
-          shortLabel: '03 Theme Engine',
-          kicker: 'CHALLENGE 03 // WHITE-LABEL UI',
-          title: 'Cascading White-Label Themes',
-          subtitle: 'One React 19 codebase serving distinct studio brands',
+          id: 'membera-03-oklch',
+          shortLabel: '03 OKLCH Themes',
+          kicker: 'CHALLENGE 03 // WHITE-LABEL ENGINE',
+          title: 'HEX-to-OKLCH Cascading Theme Engine',
+          subtitle: 'Perceptually uniform white-label branding across PWAs',
           summary:
-            'Platform defaults cascade cleanly into tenant-level CSS custom properties for logos, palettes, and member portal accents without rebuilding.',
+            'Global defaults in platform_settings JSONB cascade into Growth/Enterprise tenant overrides, generating full OKLCH tonal scales at runtime for staff and member PWAs.',
           highlights: [
-            'Resolves tenant branding dynamically at runtime from PostgreSQL configuration.',
-            'Falls back cleanly to platform defaults whenever a tenant leaves a token unset.',
-            'Built with React 19, Vite, and Tailwind CSS v4 CSS variables.',
+            'Generates perceptually balanced OKLCH light/dark tonal ramps from a single tenant HEX brand color.',
+            'Cascades cleanly from platform SSOT defaults to tenant staff consoles and member PWAs.',
+            'Ships as one React 19 + Vite 8 + vite-plugin-pwa bundle with zero per-client rebuilds.',
           ],
-          tags: ['React 19', 'TypeScript', 'Tailwind CSS v4', 'Vite'],
+          tags: ['OKLCH Color Space', 'Tailwind CSS v4', 'React 19', 'PWA'],
           modalLead:
-            'Each gym chain wants its own identity on member portals. Membera resolves a cascading token hierarchy at runtime without per-client deployments.',
+            'Standard HSL shading breaks contrast when gyms pick bright brand colors. Membera converts tenant HEX picks into perceptually uniform OKLCH tonal scales at runtime.',
           modalBullets: [
-            'Platform tokens -> Brand overrides -> Branch specifics cascade cleanly.',
-            'Validates contrast ratios so custom tenant colors stay readable.',
-            'Ships as a single static Vite bundle across all tenants.',
+            'Global Theme SSOT stored in PostgreSQL JSONB with instant tenant cascade.',
+            'Preserves WCAG button and text readability regardless of chosen studio accent color.',
+            'Powers both the admin console and installable member PWA portals.',
           ],
         },
         {
           id: 'membera-04-stack',
-          shortLabel: '04 Stack Summary',
-          kicker: 'CHALLENGE 04 // ARCHITECTURE STACK',
-          title: 'Go 1.23 + React 19 Production Stack',
-          subtitle: 'Type-safe end to end from SQL to UI',
+          shortLabel: '04 Production Stack',
+          kicker: 'CHALLENGE 04 // SYSTEM STACK',
+          title: 'Go 1.23 + React 19 Strict Stack',
+          subtitle: 'Type-safe end to end with Zustand 5 & TanStack Query v5',
           summary:
-            'Strongly typed Go backend services paired with PostgreSQL 17 and a React 19 + Vite console built for fast multi-branch operations.',
-          tags: ['Go 1.23', 'PostgreSQL 17', 'React 19', 'TypeScript', 'Vite', 'Tailwind CSS v4'],
+            'Built with Go 1.23, Chi v5, pgxpool, and PostgreSQL 17 on the backend, paired with React 19, Vite 8, strict TypeScript 5, Zustand 5, and TanStack Query v5.',
+          tags: ['Go 1.23', 'Chi v5', 'PostgreSQL 17', 'React 19', 'Vite 8', 'TanStack Query v5'],
           modalLead:
-            'Combining Go 1.23 for predictable API latency with React 19 and PostgreSQL 17 keeps Membera responsive across multi-branch gym chains.',
+            'Every layer favors predictable performance: pooled pgx connections in Go, strict TypeScript schemas, and optimistic cache sync in TanStack Query v5.',
           modalBullets: [
-            'Clean domain separation across auth, billing, check-in, and branding modules.',
-            'Relational integrity enforced directly inside PostgreSQL 17.',
-            'Fast Vite + TypeScript frontend builds for rapid iteration.',
+            'Clean domain boundaries across tenant gating, RBAC, check-in, billing, and theming.',
+            'Live marketing landing page deployed at membera-landing.vercel.app (link in sidebar).',
+            'Integrates directly with Kitsu for multi-channel WhatsApp and email member notifications.',
           ],
         },
       ],

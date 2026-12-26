@@ -195,6 +195,11 @@ export function JourneyContact({ onOpenIndex, onReturnToFlight }: JourneyContact
                 </a>
               </li>
               <li>
+                <a href={profile.contact.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              </li>
+              <li>
                 <a href={profile.contact.whatsappUrl} target="_blank" rel="noopener noreferrer">
                   WhatsApp
                 </a>
