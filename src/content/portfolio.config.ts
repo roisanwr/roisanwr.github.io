@@ -321,6 +321,31 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
     stack: ['Python', 'Flask', 'TensorFlow / Keras', 'LSTM & ARIMA', 'yfinance', 'Scikit-learn', 'Chart.js'],
   },
   {
+    id: 'drowsiness-cv',
+    title: 'Driver Drowsiness CV',
+    subtitle: 'Real-Time MediaPipe Eye & Yawn Safety Detector',
+    year: '2025',
+    category: 'AI & Data',
+    role: 'Computer Vision Developer',
+    accent: '#0284C7',
+    surfaceTint: '#F0F9FF',
+    mode: 'case-study',
+    motif: 'network',
+    links: {
+      github: 'https://github.com/roisanwr/Deteksi-Ngantuk-MediaPine',
+    },
+    summary:
+      'Real-time computer vision safety monitor detecting driver fatigue and yawning from live webcam feeds using MediaPipe facial landmarks and instant Pygame audio alerts.',
+    architecture:
+      'Python Flask streaming backend running OpenCV frame processing, MediaPipe Face Mesh landmark tracking, and SciPy Euclidean Eye Aspect Ratio (EAR) / Mouth Aspect Ratio (MAR) thresholds.',
+    highlights: [
+      'Computes real-time Eye Aspect Ratio (EAR) and Mouth Aspect Ratio (MAR) via SciPy Euclidean distance over MediaPipe landmarks.',
+      'Triggers immediate Pygame acoustic warnings when sustained eye closure or repeated yawning crosses safety thresholds.',
+      'Streams annotated live webcam frames through a lightweight Flask web dashboard.',
+    ],
+    stack: ['Python', 'Flask', 'OpenCV', 'MediaPipe', 'SciPy', 'Pygame'],
+  },
+  {
     id: 'mykanz',
     title: 'MyKanz',
     subtitle: 'Personal Finance, Live Portfolio & Mobile Companion',
@@ -562,6 +587,31 @@ export const PROJECTS_CONFIG: ProjectConfigItem[] = [
       'Multi-channel Target Group fan-out with signed HMAC-SHA256 webhooks (kts_whsec_...) and replay protection.',
     ],
     stack: ['Go Fiber', 'PostgreSQL', 'Next.js 15', 'Python SDK', 'WhatsApp whatsmeow', 'HMAC-SHA256', 'Docker'],
+  },
+  {
+    id: 'remodio',
+    title: 'Remodio',
+    subtitle: 'Storyboard-Driven Programmatic AI Video Engine',
+    year: '2026',
+    category: 'Product App',
+    role: 'Creator & Creative Engineer',
+    accent: '#9333EA',
+    surfaceTint: '#FAF5FF',
+    mode: 'case-study',
+    motif: 'audio',
+    links: {
+      github: 'https://github.com/roisanwr/remodio',
+    },
+    summary:
+      'Programmatic video production engine generating deterministic motion-graphics compositions from Zod-validated JSON storyboards with automated VoiceStudio TTS narration.',
+    architecture:
+      'Remotion 4, React, TypeScript, Tailwind CSS v4, and Zod 4 schemas driving frame-accurate useCurrentFrame(), spring(), and interpolate() animations plus TTS audio generation scripts.',
+    highlights: [
+      'Schema-validated storyboard compositions powered by Zod 4 and Remotion 4 for repeatable 60fps video renders.',
+      'Deterministic frame-by-frame animation primitives using useCurrentFrame(), spring(), and interpolate().',
+      'Integrated TTS pipeline (scripts/generate-tts.ts) pairing generated voiceovers directly with timed visual scenes.',
+    ],
+    stack: ['Remotion 4', 'TypeScript', 'React', 'Tailwind CSS v4', 'Zod 4', 'VoiceStudio TTS'],
   },
   {
     id: 'membera',

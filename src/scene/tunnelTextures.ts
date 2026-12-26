@@ -1,5 +1,10 @@
 import * as THREE from 'three';
-import type { MilestonePlaque, PortalGateSpec, TunnelProject } from '../data/flightTimeline';
+import {
+  tunnelProjects,
+  type MilestonePlaque,
+  type PortalGateSpec,
+  type TunnelProject,
+} from '../data/flightTimeline';
 
 function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '');
@@ -292,7 +297,11 @@ export function createTunnelProjectTexture(project: TunnelProject): {
     ctx.fillStyle = project.accent;
     ctx.font = '600 24px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`${project.indexLabel} / 09   |   ${project.category.toUpperCase()}`, 52, 66);
+    ctx.fillText(
+      `${project.indexLabel} / ${String(tunnelProjects.length).padStart(2, '0')}   |   ${project.category.toUpperCase()}`,
+      52,
+      66,
+    );
 
     ctx.fillStyle = '#334155';
     ctx.textAlign = 'right';

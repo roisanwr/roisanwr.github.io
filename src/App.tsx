@@ -702,7 +702,7 @@ export function App() {
               aria-hidden="true"
             />
             <span className="waypoint-idx">
-              {activeCard.indexLabel} / 0{tunnelProjects.length}
+              {activeCard.indexLabel} / {String(tunnelProjects.length).padStart(2, '0')}
             </span>
             <span className="waypoint-title">{activeCard.title}</span>
             <span className="waypoint-cta">

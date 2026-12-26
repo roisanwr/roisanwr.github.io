@@ -166,7 +166,9 @@ export function ProjectDialog({ project, isOpen, onClose, onNavigate }: ProjectD
         <div className="case-shell">
           <div className="case-topbar">
             <div className="case-meta-line">
-              <span className="mono-tag">{project.indexLabel} / 0{tunnelProjects.length}</span>
+              <span className="mono-tag">
+                {project.indexLabel} / {String(tunnelProjects.length).padStart(2, '0')}
+              </span>
               <span className="meta-sep" aria-hidden="true">|</span>
               <span>{project.year}</span>
               <span className="meta-sep" aria-hidden="true">|</span>
