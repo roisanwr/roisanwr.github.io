@@ -110,9 +110,12 @@ function FloatingSkyYear({ gate }: { gate: PortalGateSpec }) {
   );
 }
 
-function MilestonePlaque3D({ item }: { item: MilestonePlaque }) {
+function MilestonePlaque3D({ item, isNight }: { item: MilestonePlaque; isNight: boolean }) {
   const matRef = useRef<THREE.MeshBasicMaterial>(null);
-  const { texture, dispose } = useMemo(() => createMilestoneTexture(item), [item]);
+  const { texture, dispose } = useMemo(
+    () => createMilestoneTexture(item, isNight),
+    [item, isNight],
+  );
   useEffect(() => () => dispose(), [dispose]);
 
   const transform = useMemo(() => {
@@ -147,14 +150,14 @@ function MilestonePlaque3D({ item }: { item: MilestonePlaque }) {
   );
 }
 
-export function PortalGates() {
+export function PortalGates({ isNight = false }: { isNight?: boolean }) {
   return (
     <group>
       {portalGates.map((gate) => (
         <FloatingSkyYear key={gate.id} gate={gate} />
       ))}
       {milestonePlaques.map((item) => (
-        <MilestonePlaque3D key={item.id} item={item} />
+        <MilestonePlaque3D key={`${item.id}-${isNight ? 'n' : 'd'}`} item={item} isNight={isNight} />
       ))}
     </group>
   );

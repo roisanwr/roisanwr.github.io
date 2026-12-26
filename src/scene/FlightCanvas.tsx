@@ -44,6 +44,7 @@ export interface TelemetrySnapshot {
 }
 
 interface FlightCanvasProps {
+  isNight: boolean;
   heroAircraft: HeroAircraftId;
   activeProject: TunnelProject | null;
   hoveredProject: TunnelProject | null;
@@ -462,6 +463,7 @@ function LazyPostFX() {
 }
 
 export function FlightCanvas({
+  isNight,
   heroAircraft,
   activeProject,
   hoveredProject,
@@ -494,8 +496,9 @@ export function FlightCanvas({
         <CirclingBirds />
         <LiveSkyEnvironment />
         <group visible={!inTour}>
-          <PortalGates />
+          <PortalGates isNight={isNight} />
           <TunnelProjectCards
+            isNight={isNight}
             activeProjectId={activeProject?.id ?? null}
             hoveredProjectId={hoveredProject?.id ?? null}
             onHover={onHoverProject}
@@ -504,7 +507,8 @@ export function FlightCanvas({
         </group>
         {activeCorridor && (
           <ProjectTourScene
-            key={activeCorridor.id}
+            key={`${activeCorridor.id}-${isNight ? 'n' : 'd'}`}
+            isNight={isNight}
             corridor={activeCorridor}
             onActivateCard={onActivateTourCard}
           />

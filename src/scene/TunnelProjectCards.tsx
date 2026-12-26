@@ -7,6 +7,7 @@ import { flightState, smoothstep } from '../lib/flightState';
 import { createTunnelProjectTexture } from './tunnelTextures';
 
 interface TunnelProjectCardsProps {
+  isNight: boolean;
   activeProjectId: string | null;
   hoveredProjectId: string | null;
   onHover: (project: TunnelProject | null) => void;
@@ -68,12 +69,14 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 function CloudPocketProjectCard({
+  isNight,
   project,
   isSelected,
   isHighlighted,
   onHover,
   onSelect,
 }: {
+  isNight: boolean;
   project: TunnelProject;
   isSelected: boolean;
   isHighlighted: boolean;
@@ -86,7 +89,10 @@ function CloudPocketProjectCard({
   const hoverAnim = useRef(0);
   const revealAnim = useRef(0.3);
 
-  const { texture, dispose } = useMemo(() => createTunnelProjectTexture(project), [project]);
+  const { texture, dispose } = useMemo(
+    () => createTunnelProjectTexture(project, isNight),
+    [project, isNight],
+  );
   useEffect(() => () => dispose(), [dispose]);
 
   const placement = useMemo(() => {
@@ -210,6 +216,7 @@ function CloudPocketProjectCard({
 }
 
 export function TunnelProjectCards({
+  isNight,
   activeProjectId,
   hoveredProjectId,
   onHover,
@@ -219,7 +226,8 @@ export function TunnelProjectCards({
     <group>
       {tunnelProjects.map((project) => (
         <CloudPocketProjectCard
-          key={project.id}
+          key={`${project.id}-${isNight ? 'n' : 'd'}`}
+          isNight={isNight}
           project={project}
           isSelected={activeProjectId === project.id}
           isHighlighted={hoveredProjectId === project.id}

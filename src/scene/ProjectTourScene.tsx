@@ -93,7 +93,7 @@ function wrapLines(
   return y + row * lineHeight;
 }
 
-function createCorridorSkyTitleTexture(corridor: StoryCorridor): THREE.CanvasTexture {
+function createCorridorSkyTitleTexture(corridor: StoryCorridor, isNight = false): THREE.CanvasTexture {
   const w = 1400;
   const h = 420;
   const canvas = document.createElement('canvas');
@@ -122,11 +122,14 @@ function createCorridorSkyTitleTexture(corridor: StoryCorridor): THREE.CanvasTex
   ctx.strokeText(title, w / 2, 168);
 
   ctx.font = '600 28px "IBM Plex Mono", monospace';
-  ctx.fillStyle = corridor.accent;
+  ctx.fillStyle = isNight ? '#93C5FD' : corridor.accent;
   ctx.fillText(`${corridor.year}  ·  ${corridor.indexLabel}  ·  PORTAL STORY`, w / 2, 304);
 
   ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
-  ctx.fillStyle = 'rgba(11, 14, 20, 0.82)';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(11, 14, 20, 0.35)';
+  ctx.strokeText(corridor.skySubtitle, w / 2, 358);
+  ctx.fillStyle = isNight ? '#F8FAFC' : 'rgba(11, 14, 20, 0.86)';
   ctx.fillText(corridor.skySubtitle, w / 2, 358);
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -136,7 +139,11 @@ function createCorridorSkyTitleTexture(corridor: StoryCorridor): THREE.CanvasTex
   return tex;
 }
 
-function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): THREE.CanvasTexture {
+function createStoryCardTexture(
+  corridor: StoryCorridor,
+  card: StoryCardNode,
+  isNight = false,
+): THREE.CanvasTexture {
   const w = 1240;
   const h = 760;
   const canvas = document.createElement('canvas');
@@ -148,15 +155,22 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
   texture.anisotropy = 8;
 
   const isPortalCard = card.action.type === 'portal';
+  const cardBg = isNight ? 'rgba(15, 23, 42, 0.97)' : 'rgba(255, 255, 255, 0.97)';
+  const panelBg = isNight ? '#16223A' : corridor.surfaceTint;
+  const panelAltBg = isNight ? '#1B2A47' : '#F8FAFC';
+  const primaryInk = isNight ? '#F8FAFC' : '#0B0E14';
+  const secondaryInk = isNight ? '#CBD5E1' : '#3F4859';
+  const accentInk = isNight ? '#93C5FD' : corridor.accent;
+  const subtleBorder = isNight ? 'rgba(148, 163, 184, 0.24)' : 'rgba(11, 14, 20, 0.14)';
 
   const paint = (img?: HTMLImageElement) => {
     ctx.clearRect(0, 0, w, h);
 
     drawRoundedRect(ctx, 14, 14, w - 28, h - 28, 34);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+    ctx.fillStyle = cardBg;
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = isPortalCard ? corridor.accent : 'rgba(11, 14, 20, 0.16)';
+    ctx.strokeStyle = isPortalCard ? corridor.accent : subtleBorder;
     ctx.stroke();
 
     // Top accent rail
@@ -165,7 +179,7 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
     ctx.fill();
 
     // Subtle architectural grid
-    ctx.strokeStyle = 'rgba(11, 14, 20, 0.035)';
+    ctx.strokeStyle = isNight ? 'rgba(148, 163, 184, 0.06)' : 'rgba(11, 14, 20, 0.035)';
     ctx.lineWidth = 1.5;
     for (let gx = 96; gx < w - 40; gx += 96) {
       ctx.beginPath();
@@ -176,22 +190,22 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
 
     // Header row
     ctx.font = '600 23px "IBM Plex Mono", monospace';
-    ctx.fillStyle = corridor.accent;
+    ctx.fillStyle = accentInk;
     ctx.fillText(card.kicker, 52, 74);
 
     const rightTag = isPortalCard ? 'NESTED PORTAL' : 'DETAIL SHEET';
-    ctx.fillStyle = isPortalCard ? corridor.accent : '#64748B';
+    ctx.fillStyle = isPortalCard ? accentInk : '#94A3B8';
     const rw = ctx.measureText(rightTag).width;
     ctx.fillText(rightTag, w - 52 - rw, 74);
 
     // Title & optional subtitle
     ctx.font = '800 50px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = '#0B0E14';
+    ctx.fillStyle = primaryInk;
     ctx.fillText(card.title, 52, 152);
 
     if (card.subtitle) {
       ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
-      ctx.fillStyle = corridor.accent;
+      ctx.fillStyle = accentInk;
       ctx.fillText(card.subtitle, 52, 196);
     }
 
@@ -205,7 +219,7 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
       ctx.save();
       drawRoundedRect(ctx, mx, my, mw, mh, 20);
       ctx.clip();
-      ctx.fillStyle = corridor.surfaceTint;
+      ctx.fillStyle = panelBg;
       ctx.fillRect(mx, my, mw, mh);
       const scale = Math.min(mw / img.width, mh / img.height);
       const dw = img.width * scale;
@@ -214,29 +228,29 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
       ctx.restore();
       drawRoundedRect(ctx, mx, my, mw, mh, 20);
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(11, 14, 20, 0.12)';
+      ctx.strokeStyle = subtleBorder;
       ctx.stroke();
 
       ctx.font = '500 27px "Plus Jakarta Sans", sans-serif';
-      ctx.fillStyle = '#3F4859';
+      ctx.fillStyle = secondaryInk;
       wrapLines(ctx, card.summary, 676, bodyTop + 42, 508, 40, 8);
     } else if (card.flowNodes && card.flowNodes.length > 0) {
       drawRoundedRect(ctx, 52, bodyTop, w - 104, 186, 20);
-      ctx.fillStyle = corridor.surfaceTint;
+      ctx.fillStyle = panelBg;
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = `${corridor.accent}35`;
+      ctx.strokeStyle = subtleBorder;
       ctx.stroke();
 
       ctx.font = '500 29px "Plus Jakarta Sans", sans-serif';
-      ctx.fillStyle = '#0B0E14';
+      ctx.fillStyle = primaryInk;
       wrapLines(ctx, card.summary, 84, bodyTop + 56, w - 168, 42, 3);
 
       const boxW = 330;
       const gap = 73;
       const startX = 52;
       const boxY = bodyTop + 216;
-      ctx.strokeStyle = corridor.accent;
+      ctx.strokeStyle = accentInk;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(startX + boxW, boxY + 80);
@@ -248,28 +262,28 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
       card.flowNodes.slice(0, 3).forEach((st, idx) => {
         const bx = startX + idx * (boxW + gap);
         drawRoundedRect(ctx, bx, boxY, boxW, 160, 18);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = isNight ? '#0F172A' : '#FFFFFF';
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = corridor.accent;
+        ctx.strokeStyle = accentInk;
         ctx.stroke();
 
         ctx.font = '600 19px "IBM Plex Mono", monospace';
-        ctx.fillStyle = corridor.accent;
+        ctx.fillStyle = accentInk;
         ctx.fillText(`0${idx + 1} · ${st.label}`, bx + 22, boxY + 50);
 
         ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = '#0B0E14';
+        ctx.fillStyle = primaryInk;
         wrapLines(ctx, st.detail, bx + 22, boxY + 102, boxW - 44, 34, 2);
       });
     } else if (card.highlights && card.highlights.length > 0) {
       card.highlights.slice(0, 3).forEach((hl, idx) => {
         const ry = bodyTop + idx * 140;
         drawRoundedRect(ctx, 52, ry, w - 104, 122, 18);
-        ctx.fillStyle = idx % 2 === 0 ? corridor.surfaceTint : '#F8FAFC';
+        ctx.fillStyle = idx % 2 === 0 ? panelBg : panelAltBg;
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(11, 14, 20, 0.1)';
+        ctx.strokeStyle = subtleBorder;
         ctx.stroke();
 
         drawRoundedRect(ctx, 76, ry + 30, 62, 62, 14);
@@ -280,7 +294,7 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
         ctx.fillText(`0${idx + 1}`, 92, ry + 70);
 
         ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = '#0B0E14';
+        ctx.fillStyle = primaryInk;
         wrapLines(ctx, hl, 162, ry + 50, w - 242, 36, 2);
       });
     } else if (card.tags && card.tags.length > 0) {
@@ -295,42 +309,42 @@ function createStoryCardTexture(corridor: StoryCorridor, card: StoryCardNode): T
         const cx = 52 + col * (chipW + gapX);
         const cy = bodyTop + 14 + row * (chipH + gapY);
         drawRoundedRect(ctx, cx, cy, chipW, chipH, 16);
-        ctx.fillStyle = corridor.surfaceTint;
+        ctx.fillStyle = panelBg;
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = `${corridor.accent}44`;
+        ctx.strokeStyle = subtleBorder;
         ctx.stroke();
 
         ctx.font = '700 26px "IBM Plex Mono", monospace';
-        ctx.fillStyle = '#0B0E14';
+        ctx.fillStyle = primaryInk;
         ctx.fillText(tech, cx + 24, cy + 54);
       });
     } else {
       drawRoundedRect(ctx, 52, bodyTop, w - 104, 300, 22);
-      ctx.fillStyle = corridor.surfaceTint;
+      ctx.fillStyle = panelBg;
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = `${corridor.accent}33`;
+      ctx.strokeStyle = subtleBorder;
       ctx.stroke();
 
       ctx.font = '500 32px "Plus Jakarta Sans", sans-serif';
-      ctx.fillStyle = '#0B0E14';
+      ctx.fillStyle = primaryInk;
       wrapLines(ctx, card.summary, 88, bodyTop + 72, w - 176, 46, 5);
     }
 
     // Interactive Action Footer Pill (clearly distinguishes Nested Portal vs Detail Pop-up!)
     const pillY = h - 98;
     drawRoundedRect(ctx, 52, pillY, w - 104, 58, 29);
-    ctx.fillStyle = isPortalCard ? corridor.accent : corridor.surfaceTint;
+    ctx.fillStyle = isPortalCard ? corridor.accent : panelBg;
     ctx.fill();
     if (!isPortalCard) {
       ctx.lineWidth = 2;
-      ctx.strokeStyle = `${corridor.accent}55`;
+      ctx.strokeStyle = accentInk;
       ctx.stroke();
     }
 
     ctx.font = '700 23px "IBM Plex Mono", monospace';
-    ctx.fillStyle = isPortalCard ? '#FFFFFF' : corridor.accent;
+    ctx.fillStyle = isPortalCard ? '#FFFFFF' : accentInk;
     ctx.textAlign = 'center';
     ctx.fillText(card.action.ctaLabel, w / 2, pillY + 37);
     ctx.textAlign = 'left';
@@ -404,11 +418,13 @@ export function ConnectingPortalGate({
 }
 
 function TourCloudPocketCard({
+  isNight,
   corridor,
   card,
   stage,
   onActivateCard,
 }: {
+  isNight: boolean;
   corridor: StoryCorridor;
   card: StoryCardNode;
   stage: number;
@@ -416,7 +432,10 @@ function TourCloudPocketCard({
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const rimRef = useRef<THREE.MeshBasicMaterial>(null);
-  const texture = useMemo(() => createStoryCardTexture(corridor, card), [corridor, card]);
+  const texture = useMemo(
+    () => createStoryCardTexture(corridor, card, isNight),
+    [corridor, card, isNight],
+  );
   useEffect(() => () => texture.dispose(), [texture]);
 
   const cardU = TOUR_CARD_US[stage] ?? 0.5;
@@ -502,13 +521,18 @@ function TourCloudPocketCard({
 }
 
 export function ProjectTourScene({
+  isNight,
   corridor,
   onActivateCard,
 }: {
+  isNight: boolean;
   corridor: StoryCorridor;
   onActivateCard: (card: StoryCardNode, stage: number) => void;
 }) {
-  const skyTitleTex = useMemo(() => createCorridorSkyTitleTexture(corridor), [corridor]);
+  const skyTitleTex = useMemo(
+    () => createCorridorSkyTitleTexture(corridor, isNight),
+    [corridor, isNight],
+  );
   useEffect(() => () => skyTitleTex.dispose(), [skyTitleTex]);
 
   const entryPortal = useMemo(() => {
@@ -558,7 +582,8 @@ export function ProjectTourScene({
 
       {corridor.cards.map((card, idx) => (
         <TourCloudPocketCard
-          key={card.id}
+          key={`${card.id}-${isNight ? 'n' : 'd'}`}
+          isNight={isNight}
           corridor={corridor}
           card={card}
           stage={idx}

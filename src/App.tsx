@@ -472,6 +472,7 @@ export function App() {
       {webglSupported ? (
         <WebGLErrorBoundary fallback={fallbackGallery}>
           <FlightCanvas
+            isNight={isNight}
             heroAircraft={heroAircraft}
             activeProject={activeProject}
             hoveredProject={hoveredProject}

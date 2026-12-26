@@ -95,7 +95,7 @@ export function createGateHeaderTexture(gate: PortalGateSpec): {
 /**
  * Crisp glass plaque for early career milestones (2021-2024) inside the initial tunnel segments.
  */
-export function createMilestoneTexture(item: MilestonePlaque): {
+export function createMilestoneTexture(item: MilestonePlaque, isNight = false): {
   texture: THREE.CanvasTexture;
   dispose: () => void;
 } {
@@ -114,9 +114,9 @@ export function createMilestoneTexture(item: MilestonePlaque): {
     ctx.clearRect(0, 0, W, H);
 
     drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 24);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.fillStyle = isNight ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.92)';
     ctx.fill();
-    ctx.strokeStyle = hexToRgba(item.accent, 0.5);
+    ctx.strokeStyle = hexToRgba(item.accent, isNight ? 0.72 : 0.5);
     ctx.lineWidth = 4;
     ctx.stroke();
 
@@ -126,16 +126,16 @@ export function createMilestoneTexture(item: MilestonePlaque): {
     ctx.fill();
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = item.accent;
+    ctx.fillStyle = isNight ? '#93C5FD' : item.accent;
     ctx.font = '600 26px "IBM Plex Mono", monospace';
     ctx.fillText(`MILESTONE  |  ${item.year}`, 84, 96);
 
-    ctx.fillStyle = '#0B0E14';
+    ctx.fillStyle = isNight ? '#F8FAFC' : '#0B0E14';
     ctx.font = '800 50px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(item.title, 84, 174);
 
     // Wrap detail text cleanly
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = isNight ? '#CBD5E1' : '#334155';
     ctx.font = '500 30px "Plus Jakarta Sans", system-ui, sans-serif';
     const words = item.detail.split(' ');
     let line = '';
@@ -167,7 +167,7 @@ export function createMilestoneTexture(item: MilestonePlaque): {
 /**
  * High-contrast 3D glass card texture for each portfolio project lining the flight tunnel.
  */
-export function createTunnelProjectTexture(project: TunnelProject): {
+export function createTunnelProjectTexture(project: TunnelProject, isNight = false): {
   texture: THREE.CanvasTexture;
   dispose: () => void;
 } {
@@ -185,15 +185,21 @@ export function createTunnelProjectTexture(project: TunnelProject): {
   const paintMotif = () => {
     if (!ctx) return;
     const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, '#FFFFFF');
-    grad.addColorStop(0.5, project.surfaceTint);
-    grad.addColorStop(1, hexToRgba(project.accent, 0.24));
+    if (isNight) {
+      grad.addColorStop(0, '#0B1222');
+      grad.addColorStop(0.55, '#121E36');
+      grad.addColorStop(1, hexToRgba(project.accent, 0.36));
+    } else {
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.5, project.surfaceTint);
+      grad.addColorStop(1, hexToRgba(project.accent, 0.24));
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
-    ctx.strokeStyle = hexToRgba(project.accent, 0.3);
-    ctx.fillStyle = hexToRgba(project.accent, 0.12);
+    ctx.strokeStyle = isNight ? hexToRgba('#93C5FD', 0.24) : hexToRgba(project.accent, 0.3);
+    ctx.fillStyle = isNight ? hexToRgba('#60A5FA', 0.14) : hexToRgba(project.accent, 0.12);
 
     switch (project.motif) {
       case 'architecture':
@@ -280,21 +286,32 @@ export function createTunnelProjectTexture(project: TunnelProject): {
 
       // Soft studio scrim so centered typography pops cleanly over real app screenshots
       const scrim = ctx.createLinearGradient(0, 0, 0, H);
-      scrim.addColorStop(0, 'rgba(250, 251, 255, 0.88)');
-      scrim.addColorStop(0.5, 'rgba(246, 248, 253, 0.78)');
-      scrim.addColorStop(1, 'rgba(240, 244, 252, 0.92)');
+      if (isNight) {
+        scrim.addColorStop(0, 'rgba(11, 18, 34, 0.88)');
+        scrim.addColorStop(0.5, 'rgba(15, 23, 42, 0.78)');
+        scrim.addColorStop(1, 'rgba(9, 16, 33, 0.94)');
+      } else {
+        scrim.addColorStop(0, 'rgba(250, 251, 255, 0.88)');
+        scrim.addColorStop(0.5, 'rgba(246, 248, 253, 0.78)');
+        scrim.addColorStop(1, 'rgba(240, 244, 252, 0.92)');
+      }
       ctx.fillStyle = scrim;
       ctx.fillRect(0, 0, W, H);
     } else {
       paintMotif();
     }
 
+    const accentInk = isNight ? '#93C5FD' : project.accent;
+    const primaryInk = isNight ? '#F8FAFC' : '#0B0E14';
+    const secondaryInk = isNight ? '#CBD5E1' : '#334155';
+    const mutedInk = isNight ? '#94A3B8' : '#475569';
+
     // Top accent rule
     ctx.fillStyle = project.accent;
     ctx.fillRect(0, 0, W, 10);
 
     // Top metadata bar
-    ctx.fillStyle = project.accent;
+    ctx.fillStyle = accentInk;
     ctx.font = '600 24px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
     ctx.fillText(
@@ -303,14 +320,14 @@ export function createTunnelProjectTexture(project: TunnelProject): {
       66,
     );
 
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = secondaryInk;
     ctx.textAlign = 'right';
     const modeTag = project.experienceMode === '3c-plus' ? 'PORTAL STORY' : 'CASE STUDY';
     ctx.fillText(`${project.year}   |   ${modeTag}`, W - 52, 66);
 
     // Center hero title
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0B0E14';
+    ctx.fillStyle = primaryInk;
     const upper = project.title.toUpperCase();
     const fontSize = upper.length > 16 ? 68 : 84;
     ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
@@ -323,18 +340,22 @@ export function createTunnelProjectTexture(project: TunnelProject): {
       ctx.fillText(upper, W * 0.5, H * 0.5 + 20);
     }
 
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = secondaryInk;
     ctx.font = '600 28px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(project.subtitle, W * 0.5, H - 132);
 
     // Stack chips & Inspect CTA
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = mutedInk;
     ctx.font = '500 20px "IBM Plex Mono", monospace';
     ctx.fillText(project.stack.slice(0, 4).join('  ·  '), W * 0.5, H - 72);
 
-    ctx.fillStyle = project.accent;
+    ctx.fillStyle = accentInk;
     ctx.font = '600 20px "IBM Plex Mono", monospace';
-    ctx.fillText('CLICK TO INSPECT CASE STUDY ->', W * 0.5, H - 32);
+    const ctaText =
+      project.experienceMode === '3c-plus'
+        ? 'CLICK TO ENTER PORTAL STORY ->'
+        : 'CLICK TO READ CASE STUDY ->';
+    ctx.fillText(ctaText, W * 0.5, H - 32);
 
     texture.needsUpdate = true;
   };
