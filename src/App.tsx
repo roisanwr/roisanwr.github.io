@@ -187,16 +187,21 @@ export function App() {
     });
   }, []);
 
-  const triggerPortalTransit = useCallback((accent: string, onMidpoint: () => void) => {
-    flightState.diveAccent = accent;
-    flightState.divePulse = performance.now();
-    // Give ~0.52s to clearly watch the 3D Portal Ring open and the glider fly straight through it
-    window.setTimeout(() => setDiveFlashing(true), 500);
-    window.setTimeout(() => {
-      onMidpoint();
-    }, 660);
-    window.setTimeout(() => setDiveFlashing(false), 880);
-  }, []);
+  const triggerPortalTransit = useCallback(
+    (accent: string, onMidpoint: () => void, spawnRing = true) => {
+      flightState.diveAccent = accent;
+      flightState.diveShowPortal = spawnRing;
+      flightState.divePulse = performance.now();
+      // Give ~0.52s to clearly watch the 3D Portal Ring open and the glider fly straight through it
+      window.setTimeout(() => setDiveFlashing(true), 500);
+      window.setTimeout(() => {
+        flightState.diveShowPortal = false;
+        onMidpoint();
+      }, 660);
+      window.setTimeout(() => setDiveFlashing(false), 880);
+    },
+    [],
+  );
 
   const handleSelectProject = useCallback(
     (project: TunnelProject) => {
@@ -211,7 +216,7 @@ export function App() {
         triggerPortalTransit(project.accent, () => {
           flightState.inspectU = null;
           flightState.tourActive = true;
-          flightState.tourP = 0.02;
+          flightState.tourP = 0.05;
           flightState.tourTargetP = TOUR_VIEW_US[0];
           flightState.tourStage = 0;
           setDialogOpen(false);
@@ -271,7 +276,7 @@ export function App() {
       const returnU = TOUR_VIEW_US[nextStageAfterBranch] ?? TOUR_VIEW_US[cardStage] ?? 0.57;
 
       triggerPortalTransit(targetCorridor.accent, () => {
-        flightState.tourP = 0.02;
+        flightState.tourP = 0.05;
         flightState.tourTargetP = TOUR_VIEW_US[0];
         flightState.tourStage = 0;
         setTourStage(0);
@@ -295,27 +300,37 @@ export function App() {
     flightAudio.playExit();
     setStoryModal(null);
 
-    triggerPortalTransit(topEntry.corridor.accent, () => {
-      if (isNested) {
-        // Pop back to parent Project Story corridor right after the branch card
-        flightState.tourP = topEntry.resumeU;
-        flightState.tourTargetP = topEntry.resumeU;
-        setCorridorStack((prev) => prev.slice(0, -1));
-      } else {
-        // Return cleanly to Main Sky right AFTER the project we just toured
-        flightState.tourActive = false;
-        flightState.tourStage = 0;
-        flightState.tourP = 0;
-        flightState.tourTargetP = 0;
-        flightState.p = topEntry.resumeU;
-        setCorridorStack([]);
-        setTourStage(0);
-        autopilotToU(topEntry.resumeU, true);
-      }
-      window.setTimeout(() => {
-        exitLockRef.current = false;
-      }, 450);
-    });
+    const alreadyFacingExitPortal = flightState.tourP > 0.68;
+    if (alreadyFacingExitPortal) {
+      // Fly straight through the existing Exit Portal at the end of the corridor instead of spawning a second portal
+      flightState.tourTargetP = 1.0;
+    }
+
+    triggerPortalTransit(
+      topEntry.corridor.accent,
+      () => {
+        if (isNested) {
+          // Pop back to parent Project Story corridor right after the branch card
+          flightState.tourP = topEntry.resumeU;
+          flightState.tourTargetP = topEntry.resumeU;
+          setCorridorStack((prev) => prev.slice(0, -1));
+        } else {
+          // Return cleanly to Main Sky right AFTER the project we just toured
+          flightState.tourActive = false;
+          flightState.tourStage = 0;
+          flightState.tourP = 0;
+          flightState.tourTargetP = 0;
+          flightState.p = topEntry.resumeU;
+          setCorridorStack([]);
+          setTourStage(0);
+          autopilotToU(topEntry.resumeU, true);
+        }
+        window.setTimeout(() => {
+          exitLockRef.current = false;
+        }, 450);
+      },
+      !alreadyFacingExitPortal,
+    );
   }, [corridorStack, triggerPortalTransit, autopilotToU]);
 
   const handleJumpBreadcrumb = useCallback(
@@ -327,19 +342,27 @@ export function App() {
         const rootEntry = corridorStack[0];
         flightAudio.playExit();
         setStoryModal(null);
-        triggerPortalTransit(rootEntry.corridor.accent, () => {
-          flightState.tourActive = false;
-          flightState.tourStage = 0;
-          flightState.tourP = 0;
-          flightState.tourTargetP = 0;
-          flightState.p = rootEntry.resumeU;
-          setCorridorStack([]);
-          setTourStage(0);
-          autopilotToU(rootEntry.resumeU, true);
-          window.setTimeout(() => {
-            exitLockRef.current = false;
-          }, 450);
-        });
+        const alreadyFacingExitPortal = flightState.tourP > 0.68;
+        if (alreadyFacingExitPortal) {
+          flightState.tourTargetP = 1.0;
+        }
+        triggerPortalTransit(
+          rootEntry.corridor.accent,
+          () => {
+            flightState.tourActive = false;
+            flightState.tourStage = 0;
+            flightState.tourP = 0;
+            flightState.tourTargetP = 0;
+            flightState.p = rootEntry.resumeU;
+            setCorridorStack([]);
+            setTourStage(0);
+            autopilotToU(rootEntry.resumeU, true);
+            window.setTimeout(() => {
+              exitLockRef.current = false;
+            }, 450);
+          },
+          !alreadyFacingExitPortal,
+        );
         return;
       }
       if (depthIndex < corridorStack.length - 1) {

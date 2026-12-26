@@ -188,18 +188,19 @@ function FlightRig({
       camera.lookAt(v.tgt);
       camera.rotateZ(Math.max(-0.11, Math.min(0.11, 1.35 * turnRate)));
 
-      // Allow Nested 3D Portal Ring to materialize ahead inside a tour corridor too!
+      // Allow Nested 3D Portal Ring to materialize ahead inside a tour corridor (only when requested, never doubling the exit portal)
       const portalGrp = portalAnchorRef.current;
       if (portalGrp) {
         const diveT = flightState.divePulse ? (now - flightState.divePulse) / 860 : 1;
-        if (diveT >= 0 && diveT < 0.96) {
+        if (flightState.diveShowPortal && diveT >= 0 && diveT < 0.72) {
           portalGrp.visible = true;
-          const ease = diveT * diveT * (3 - 2 * diveT);
-          const distAhead = 36 - ease * 42;
+          const progress = diveT / 0.72;
+          const ease = progress * progress * (3 - 2 * progress);
+          const distAhead = 34 - ease * 38;
           portalGrp.position.copy(v.cam).addScaledVector(v.tan, distAhead);
           portalGrp.lookAt(v.cam);
-          const openScale = Math.min(1, diveT * 3.2);
-          portalGrp.scale.setScalar(0.15 + openScale * 0.95);
+          const openScale = Math.min(1, progress * 2.8);
+          portalGrp.scale.setScalar(0.18 + openScale * 0.88);
         } else {
           portalGrp.visible = false;
         }
@@ -355,19 +356,19 @@ function FlightRig({
     camera.lookAt(v.tgt);
     camera.rotateZ(Math.max(-0.12, Math.min(0.12, 1.45 * turnRate * (1 - rig.lockBlend))));
 
-    // 3D Connecting Portal Ring opens clearly ahead of the aircraft and rushes past as it flies through
+    // 3D Connecting Portal Ring opens clearly ahead of the aircraft and disappears cleanly inside the mist dissolve
     const portalGrp = portalAnchorRef.current;
     if (portalGrp) {
       const diveT = flightState.divePulse ? (now - flightState.divePulse) / 860 : 1;
-      if (diveT >= 0 && diveT < 0.96) {
+      if (flightState.diveShowPortal && diveT >= 0 && diveT < 0.72) {
         portalGrp.visible = true;
-        // Opens smoothly ahead (36 -> -4) so user clearly sees the glider fly straight through the ring
-        const ease = diveT * diveT * (3 - 2 * diveT);
-        const distAhead = 36 - ease * 42;
+        const progress = diveT / 0.72;
+        const ease = progress * progress * (3 - 2 * progress);
+        const distAhead = 34 - ease * 38;
         portalGrp.position.copy(v.cam).addScaledVector(v.tan, distAhead);
         portalGrp.lookAt(v.cam);
-        const openScale = Math.min(1, diveT * 3.2);
-        portalGrp.scale.setScalar(0.15 + openScale * 0.95);
+        const openScale = Math.min(1, progress * 2.8);
+        portalGrp.scale.setScalar(0.18 + openScale * 0.88);
       } else {
         portalGrp.visible = false;
       }

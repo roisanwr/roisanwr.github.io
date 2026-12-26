@@ -21,6 +21,8 @@ export const flightState = {
   inspectSide: 1 as -1 | 1,
   /** Timestamp (performance.now()) for 3C / 3C+ 3D Portal Dive-In sequence */
   divePulse: 0,
+  /** Whether to materialize the transient dive-in portal ring (false when flying through an existing exit portal) */
+  diveShowPortal: true,
   /** Accent color of the currently active connecting 3D portal */
   diveAccent: '#1A2FFB',
   /** True while flying inside a 3C+ Mini Flight Tour for a flagship project */

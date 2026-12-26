@@ -511,7 +511,7 @@ export function ProjectTourScene({
   useEffect(() => () => skyTitleTex.dispose(), [skyTitleTex]);
 
   const entryPortal = useMemo(() => {
-    const f = sampleTourFrame(0.06);
+    const f = sampleTourFrame(0.01);
     const rot = new THREE.Matrix4().makeBasis(f.side, f.up, f.tangent.clone().negate());
     return {
       pos: [f.point.x, f.point.y, f.point.z] as [number, number, number],
