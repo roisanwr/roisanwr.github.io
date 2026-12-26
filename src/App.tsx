@@ -78,6 +78,8 @@ export function App() {
     surfaceTint: string;
   } | null>(null);
   const [diveFlashing, setDiveFlashing] = useState(false);
+  const [postExitLock, setPostExitLock] = useState(false);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
   const [pendingPortal, setPendingPortal] = useState<{
     label: string;
     accent: string;
@@ -175,8 +177,13 @@ export function App() {
       if (!track) return;
       const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
       const targetY = scrollable * Math.min(1, Math.max(0, u));
-      if (lenisRef.current && !instant) {
-        lenisRef.current.scrollTo(targetY, { duration: 1.25 });
+      if (lenisRef.current) {
+        if (instant) {
+          lenisRef.current.scrollTo(targetY, { immediate: true, force: true });
+          window.scrollTo({ top: targetY, behavior: 'auto' });
+        } else {
+          lenisRef.current.scrollTo(targetY, { duration: 1.25 });
+        }
       } else {
         window.scrollTo({ top: targetY, behavior: instant || reducedMotion ? 'auto' : 'smooth' });
       }
@@ -397,18 +404,21 @@ export function App() {
         flightState.tourTargetP = topEntry.resumeU;
         setCorridorStack((prev) => prev.slice(0, -1));
       } else {
+        setPostExitLock(true);
         flightState.tourActive = false;
         flightState.tourStage = 0;
         flightState.tourP = 0;
         flightState.tourTargetP = 0;
+        flightState.v = 0;
         flightState.p = topEntry.resumeU;
         setCorridorStack([]);
         setTourStage(0);
         autopilotToU(topEntry.resumeU, true);
+        window.setTimeout(() => setPostExitLock(false), 480);
       }
       window.setTimeout(() => {
         exitLockRef.current = false;
-      }, 450);
+      }, 480);
     });
   }, [corridorStack, triggerSpaceTimeWarp, autopilotToU]);
 
@@ -424,17 +434,20 @@ export function App() {
           flightState.tourTargetP = 1.0;
         }
         triggerSpaceTimeWarp(rootEntry.corridor.accent, () => {
+          setPostExitLock(true);
           flightState.tourActive = false;
           flightState.tourStage = 0;
           flightState.tourP = 0;
           flightState.tourTargetP = 0;
+          flightState.v = 0;
           flightState.p = rootEntry.resumeU;
           setCorridorStack([]);
           setTourStage(0);
           autopilotToU(rootEntry.resumeU, true);
           window.setTimeout(() => {
+            setPostExitLock(false);
             exitLockRef.current = false;
-          }, 450);
+          }, 480);
         });
         return;
       }
@@ -518,9 +531,9 @@ export function App() {
   const activeCorridor = corridorStack[corridorStack.length - 1]?.corridor ?? null;
   const inTour = Boolean(activeCorridor);
   const anyModalOpen = dialogOpen || indexOpen || Boolean(storyModal);
-  const lockMainScroll = anyModalOpen || Boolean(pendingPortal);
+  const lockMainScroll = anyModalOpen || Boolean(pendingPortal) || inTour || postExitLock;
 
-  // Pause Lenis smooth-wheel while any native <dialog> is open OR an armed 3D portal is waiting for scroll-through!
+  // Pause Lenis smooth-wheel while any native <dialog> is open, inside a Tour, armed portal, or during post-exit cooldown!
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
@@ -667,7 +680,68 @@ export function App() {
           >
             {motionPaused ? 'PLAY' : 'PAUSE'}
           </button>
+
+          {/* Compact Mobile Controls Trigger (<=640px) */}
+          <button
+            type="button"
+            className="mobile-controls-btn"
+            aria-expanded={mobileControlsOpen}
+            aria-controls="mobile-controls-popover"
+            onClick={() => setMobileControlsOpen((o) => !o)}
+          >
+            {mobileControlsOpen ? 'Close' : 'Controls'}
+          </button>
         </div>
+
+        {mobileControlsOpen && (
+          <div id="mobile-controls-popover" className="mobile-controls-popover">
+            <button
+              type="button"
+              className="mobile-ctrl-item"
+              onClick={cycleSkyMode}
+            >
+              <span>Sky Mode</span>
+              <strong>{skyModeLabel}</strong>
+            </button>
+            <button
+              type="button"
+              className="mobile-ctrl-item"
+              onClick={() => setHeroAircraft((a) => (a === 'glider' ? 'g650' : 'glider'))}
+            >
+              <span>Aircraft</span>
+              <strong>{heroAircraft === 'glider' ? '2C Glider' : '2A G650'}</strong>
+            </button>
+            <button
+              type="button"
+              className="mobile-ctrl-item"
+              aria-pressed={soundEnabled}
+              onClick={toggleSound}
+            >
+              <span>Sound FX</span>
+              <strong>{soundEnabled ? 'ON' : 'OFF'}</strong>
+            </button>
+            <button
+              type="button"
+              className="mobile-ctrl-item"
+              aria-pressed={motionPaused}
+              onClick={toggleMotion}
+            >
+              <span>3D Motion</span>
+              <strong>{motionPaused ? 'PAUSED' : 'ACTIVE'}</strong>
+            </button>
+            <button
+              type="button"
+              className="mobile-ctrl-item"
+              onClick={() => {
+                setMobileControlsOpen(false);
+                setIndexOpen(true);
+              }}
+            >
+              <span>Flight Manifest</span>
+              <strong>All {tunnelProjects.length} Projects</strong>
+            </button>
+          </div>
+        )}
       </header>
       )}
 

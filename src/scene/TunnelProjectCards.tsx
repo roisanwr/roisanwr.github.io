@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { tunnelProjects, type TunnelProject } from '../data/flightTimeline';
 import { sampleCurveFrame } from '../lib/flightCurve';
@@ -95,15 +95,18 @@ function CloudPocketProjectCard({
   );
   useEffect(() => () => dispose(), [dispose]);
 
+  const isPortrait = useThree((s) => s.size.width < s.size.height);
+
   const placement = useMemo(() => {
     const { point, tangent, side, up } = sampleCurveFrame(project.u);
+    const lateralOffset = isPortrait ? 4.3 : 9.5;
     const basePos = point
       .clone()
-      .addScaledVector(side, project.side * 9.5)
+      .addScaledVector(side, project.side * lateralOffset)
       .addScaledVector(up, project.verticalOffset);
 
     const toOncoming = tangent.clone().negate();
-    const inward = side.clone().multiplyScalar(-project.side * 0.42);
+    const inward = side.clone().multiplyScalar(-project.side * (isPortrait ? 0.2 : 0.42));
     const faceDir = toOncoming.add(inward).normalize();
     const right = new THREE.Vector3().crossVectors(up, faceDir).normalize();
     const trueUp = new THREE.Vector3().crossVectors(faceDir, right).normalize();
@@ -112,7 +115,7 @@ function CloudPocketProjectCard({
     const inwardPull = side.clone().multiplyScalar(-project.side);
 
     return { basePos, quaternion, inwardPull, up };
-  }, [project.u, project.side, project.verticalOffset]);
+  }, [project.u, project.side, project.verticalOffset, isPortrait]);
 
   const uniforms = useMemo(
     () => ({

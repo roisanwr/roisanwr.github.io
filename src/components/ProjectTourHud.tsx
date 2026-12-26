@@ -44,23 +44,51 @@ export function ProjectTourHud({
     };
 
     let triggeredExit = false;
-    const onWheel = (e: WheelEvent) => {
-      if (flightState.portalArmed) return;
-      e.preventDefault();
-      if (triggeredExit) return;
-      const next = clamp01(flightState.tourTargetP + e.deltaY * 0.00038);
+    let lastTouchY: number | null = null;
+
+    const advanceTour = (deltaProgress: number) => {
+      if (flightState.portalArmed || triggeredExit) return;
+      const next = clamp01(flightState.tourTargetP + deltaProgress);
       flightState.tourTargetP = next;
-      if (next >= 0.985 && e.deltaY > 0) {
+      if (next >= 0.985 && deltaProgress > 0) {
         triggeredExit = true;
         onExit();
       }
     };
 
+    const onWheel = (e: WheelEvent) => {
+      if (flightState.portalArmed) return;
+      e.preventDefault();
+      advanceTour(e.deltaY * 0.00038);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (flightState.portalArmed) return;
+      if (e.touches.length > 0) lastTouchY = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (flightState.portalArmed || lastTouchY === null || e.touches.length === 0) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.tour-chapters')) return;
+      const y = e.touches[0].clientY;
+      const dy = lastTouchY - y;
+      lastTouchY = y;
+      if (Math.abs(dy) > 1) {
+        e.preventDefault();
+        advanceTour(dy * 0.0014);
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
     };
   }, [stage, cards.length, onChangeStage, onExit]);
 
@@ -108,14 +136,14 @@ export function ProjectTourHud({
 
         <div className="tour-top-actions">
           {hasFullCaseSheet && !isNested && (
-            <button type="button" className="mini-toggle" onClick={onOpenFullSheet}>
-              Full Case Sheet
+            <button type="button" className="tour-sheet-btn" onClick={onOpenFullSheet}>
+              Case Sheet
             </button>
           )}
           <button type="button" className="tour-exit-btn" onClick={onExit}>
             {isNested
-              ? `Back to ${corridorStack[corridorStack.length - 2].breadcrumbLabel} (Esc)`
-              : 'Exit to Main Sky (Esc)'}
+              ? `Back: ${corridorStack[corridorStack.length - 2].breadcrumbLabel}`
+              : 'Exit Sky'}
           </button>
         </div>
       </div>

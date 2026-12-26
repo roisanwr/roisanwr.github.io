@@ -220,7 +220,7 @@ function FlightRig({
         const warpFov = warpT >= 0 && warpT < 1 ? Math.sin(warpT * Math.PI) * 54 : 0;
         const approachFov = rig.approachCur * 16;
         const targetFov =
-          (size.width < size.height ? 64 : 52) +
+          (size.width < size.height ? 72 : 52) +
           warpFov +
           approachFov +
           Math.min(0.12 * Math.abs(flightState.v), 8);
@@ -401,7 +401,7 @@ function FlightRig({
       const warpFov = warpT >= 0 && warpT < 1 ? Math.sin(warpT * Math.PI) * 54 : 0;
       const approachFov = rig.approachCur * 16;
       const targetFov =
-        (size.width < size.height ? 64 : 52) +
+        (size.width < size.height ? 72 : 52) +
         warpFov +
         approachFov +
         Math.min(0.12 * Math.abs(flightState.v), 8) * (1 - rig.lockBlend);
@@ -514,7 +514,7 @@ export function FlightCanvas({
     <div className="flight-canvas-stage" aria-hidden="true">
       <Canvas
         flat
-        dpr={[1, 1.75]}
+        dpr={quality < 1 ? [1, 1.4] : [1, 1.75]}
         gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
         camera={{ fov: 52, near: 0.5, far: 4000, position: [0, 0, 42] }}
       >

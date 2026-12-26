@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { StoryCardNode, StoryCorridor } from '../data/storyCorridors';
 import { flightState, smoothstep } from '../lib/flightState';
@@ -416,16 +416,18 @@ function TourCloudPocketCard({
   const cardU = TOUR_CARD_US[stage] ?? 0.5;
   const side = getTourCardSide(stage);
   const isPortalCard = card.action.type === 'portal';
+  const isPortrait = useThree((s) => s.size.width < s.size.height);
 
   const placement = useMemo(() => {
     const { point, tangent, side: rightAxis, up } = sampleTourFrame(cardU);
+    const lateral = isPortrait ? 3.8 : 9.0;
     const basePos = point
       .clone()
-      .addScaledVector(rightAxis, side * 9.0)
+      .addScaledVector(rightAxis, side * lateral)
       .addScaledVector(up, stage % 2 === 0 ? 0.35 : -0.15);
 
     const toOncoming = tangent.clone().negate();
-    const inward = rightAxis.clone().multiplyScalar(-side * 0.42);
+    const inward = rightAxis.clone().multiplyScalar(-side * (isPortrait ? 0.16 : 0.42));
     const faceDir = toOncoming.add(inward).normalize();
     const right = new THREE.Vector3().crossVectors(up, faceDir).normalize();
     const trueUp = new THREE.Vector3().crossVectors(faceDir, right).normalize();
@@ -435,7 +437,7 @@ function TourCloudPocketCard({
       quaternion: new THREE.Quaternion().setFromRotationMatrix(mat),
       up,
     };
-  }, [cardU, side, stage]);
+  }, [cardU, side, stage, isPortrait]);
 
   useFrame(({ clock }, delta) => {
     const grp = groupRef.current;
@@ -443,7 +445,8 @@ function TourCloudPocketCard({
     const dt = Math.min(delta, 0.06);
     const dist = Math.abs(flightState.tourP - (TOUR_VIEW_US[stage] ?? 0.5));
     const proximity = 1 - smoothstep(0.04, 0.2, dist);
-    const targetScale = 0.9 + proximity * 0.14;
+    const baseScale = isPortrait ? 0.68 : 0.9;
+    const targetScale = baseScale + proximity * (isPortrait ? 0.1 : 0.14);
     grp.scale.x += (targetScale - grp.scale.x) * Math.min(1, 7 * dt);
     grp.scale.y = grp.scale.x;
     grp.scale.z = grp.scale.x;
@@ -504,6 +507,7 @@ export function ProjectTourScene({
   corridor: StoryCorridor;
   onActivateCard: (card: StoryCardNode, stage: number) => void;
 }) {
+  const isPortrait = useThree((s) => s.size.width < s.size.height);
   const skyTitleTex = useMemo(
     () => createCorridorSkyTitleTexture(corridor, isNight),
     [corridor, isNight],
@@ -544,7 +548,12 @@ export function ProjectTourScene({
         isNight={isNight}
       />
 
-      <mesh position={titleFrame.pos} quaternion={titleFrame.quat} renderOrder={5}>
+      <mesh
+        position={titleFrame.pos}
+        quaternion={titleFrame.quat}
+        scale={isPortrait ? 0.62 : 1}
+        renderOrder={5}
+      >
         <planeGeometry args={[26, 7.8]} />
         <meshBasicMaterial
           map={skyTitleTex}
