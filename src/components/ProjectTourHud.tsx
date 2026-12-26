@@ -45,6 +45,7 @@ export function ProjectTourHud({
 
     let triggeredExit = false;
     const onWheel = (e: WheelEvent) => {
+      if (flightState.portalArmed) return;
       e.preventDefault();
       if (triggeredExit) return;
       const next = clamp01(flightState.tourTargetP + e.deltaY * 0.00038);

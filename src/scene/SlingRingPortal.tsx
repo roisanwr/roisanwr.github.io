@@ -285,9 +285,10 @@ export function SlingRingPortal({
       }
     }
 
-    // Spin faster during active dive-in pulse
-    const diveActive = flightState.divePulse > 0 && performance.now() - flightState.divePulse < 950;
-    const speedMult = diveActive ? 1.65 : 1.0;
+    // Spin faster as the aircraft scrolls closer to the armed portal or during warp
+    const approachBoost = flightState.portalArmed ? flightState.portalApproach * 1.9 : 0;
+    const warpActive = flightState.warpStart > 0 && performance.now() - flightState.warpStart < 950;
+    const speedMult = (warpActive ? 2.4 : 1.0) + approachBoost;
 
     vortexMaterial.uniforms.uTime.value = t;
     vortexMaterial.uniforms.uSpeed.value = speedMult;
@@ -336,7 +337,7 @@ export function SlingRingPortal({
 
       // Smooth fade-in and tail taper over spark lifetime
       const envelope = Math.sin(life * Math.PI);
-      const stretch = s.length * (0.45 + 0.85 * envelope) * (diveActive ? 1.25 : 1.0);
+      const stretch = s.length * (0.45 + 0.85 * envelope) * (1.0 + approachBoost * 0.35);
       const thick = s.thickness * (0.35 + 0.75 * envelope);
 
       dummy.position.set(px, py, pz);

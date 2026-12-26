@@ -33,6 +33,7 @@ import {
   sampleTourTangent,
   TOUR_VIEW_US,
 } from './ProjectTourScene';
+import { SpaceTimeWarp, WARP_DURATION_MS } from './SpaceTimeWarp';
 import type { StoryCardNode, StoryCorridor } from '../data/storyCorridors';
 import { flightAudio } from '../utils/sound';
 
@@ -88,6 +89,7 @@ function FlightRig({
       lastGateId: '',
       lastTelemetryAt: 0,
       lockBlend: 0,
+      approachCur: 0,
       wasTourActive: false,
       lastTourStage: -1,
       v: {
@@ -174,45 +176,56 @@ function FlightRig({
         .addScaledVector(v.up, -2.6 + 0.2 * Math.sin(1.3 * t))
         .addScaledVector(v.side, 0.45 * Math.sin(0.7 * t));
 
+      // Smoothly track scroll-driven portal approach inside a tour corridor (for Nested Portals)
+      const targetApp = flightState.portalArmed ? flightState.portalApproach : 0;
+      rig.approachCur += (targetApp - rig.approachCur) * (1 - Math.exp(-9.0 * dt));
+
       const plane = planeRef.current;
       if (plane) {
         plane.visible = true;
-        const bank = Math.max(-0.42, Math.min(0.42, -4.5 * turnRate)) + 0.025 * Math.sin(0.6 * t);
+        const bank =
+          Math.max(-0.42, Math.min(0.42, -4.5 * turnRate)) * (1 - rig.approachCur * 0.7) +
+          0.025 * Math.sin(0.6 * t);
+        v.pl.addScaledVector(v.fwd, rig.approachCur * 7.5);
+        v.pl.addScaledVector(v.up, rig.approachCur * 1.4);
         plane.position.copy(v.pl);
         plane.lookAt(v.tmp.copy(v.pl).add(v.fwd));
         plane.rotateZ(bank);
-        plane.rotateX(0.05);
+        plane.rotateX(0.05 - rig.approachCur * 0.04);
       }
 
       sampleTourPoint(Math.min(0.995, tCur + 0.13), v.tgt).lerp(v.pl, 0.22);
       camera.lookAt(v.tgt);
-      camera.rotateZ(Math.max(-0.11, Math.min(0.11, 1.35 * turnRate)));
+      const warpT = flightState.warpStart ? (now - flightState.warpStart) / WARP_DURATION_MS : 1;
+      const warpRoll = warpT >= 0 && warpT < 1 ? Math.sin(warpT * Math.PI * 2) * 0.18 : 0;
+      camera.rotateZ(Math.max(-0.11, Math.min(0.11, 1.35 * turnRate)) + warpRoll);
 
-      // Allow Nested 3D Portal Ring to materialize ahead inside a tour corridor (only when requested, never doubling the exit portal)
+      // Armed Nested Portal hovers ahead and approaches as the user scrolls forward
       const portalGrp = portalAnchorRef.current;
       if (portalGrp) {
-        const diveT = flightState.divePulse ? (now - flightState.divePulse) / 860 : 1;
-        if (flightState.diveShowPortal && diveT >= 0 && diveT < 0.72) {
+        if (flightState.portalArmed && flightState.diveShowPortal) {
           portalGrp.visible = true;
-          const progress = diveT / 0.72;
-          const ease = progress * progress * (3 - 2 * progress);
-          const distAhead = 34 - ease * 38;
+          const openEase = clamp01((now - flightState.portalArmedAt) / 380);
+          const openScale = 1 - Math.pow(1 - openEase, 3);
+          const distAhead = 30 * (1 - rig.approachCur) - 2.5 * rig.approachCur;
           portalGrp.position.copy(v.cam).addScaledVector(v.tan, distAhead);
           portalGrp.lookAt(v.cam);
-          const openScale = Math.min(1, progress * 2.8);
-          portalGrp.scale.setScalar(0.18 + openScale * 0.88);
+          portalGrp.scale.setScalar(0.12 + openScale * (0.88 + rig.approachCur * 0.22));
         } else {
           portalGrp.visible = false;
         }
       }
 
       if (camera instanceof THREE.PerspectiveCamera) {
-        const diveElapsed = flightState.divePulse ? (now - flightState.divePulse) / 860 : 1;
-        const diveFov = diveElapsed < 1 ? Math.sin(diveElapsed * Math.PI) * 14 : 0;
+        const warpFov = warpT >= 0 && warpT < 1 ? Math.sin(warpT * Math.PI) * 54 : 0;
+        const approachFov = rig.approachCur * 16;
         const targetFov =
-          (size.width < size.height ? 64 : 52) + diveFov + Math.min(0.12 * Math.abs(flightState.v), 8);
+          (size.width < size.height ? 64 : 52) +
+          warpFov +
+          approachFov +
+          Math.min(0.12 * Math.abs(flightState.v), 8);
         if (Math.abs(camera.fov - targetFov) > 0.01) {
-          camera.fov += (targetFov - camera.fov) * 0.12;
+          camera.fov += (targetFov - camera.fov) * 0.16;
           camera.updateProjectionMatrix();
         }
       }
@@ -321,10 +334,14 @@ function FlightRig({
       .addScaledVector(v.side, -6 * flyIn)
       .addScaledVector(v.up, 3.0 * flyIn);
 
+    // Smoothly track scroll-driven portal approach in Main Sky
+    const targetApp = flightState.portalArmed ? flightState.portalApproach : 0;
+    rig.approachCur += (targetApp - rig.approachCur) * (1 - Math.exp(-9.0 * dt));
+
     const plane = planeRef.current;
     if (plane) {
       const bank =
-        Math.max(-0.45, Math.min(0.45, -5 * turnRate)) +
+        Math.max(-0.45, Math.min(0.45, -5 * turnRate)) * (1 - rig.approachCur * 0.7) +
         0.025 * Math.sin(0.6 * t) +
         0.45 * flyIn;
       let pitch = 0;
@@ -340,10 +357,16 @@ function FlightRig({
         plane.visible = true;
       }
 
+      // As user scrolls toward the armed portal, glider flies straight into its glowing center
+      if (rig.approachCur > 0.001) {
+        v.pl.addScaledVector(v.fwd, rig.approachCur * 9.5);
+        v.pl.addScaledVector(v.up, rig.approachCur * 1.8);
+      }
+
       plane.position.copy(v.pl);
       plane.lookAt(v.tmp.copy(v.pl).add(v.fwd));
       plane.rotateZ(bank);
-      plane.rotateX(pitch + 0.05);
+      plane.rotateX(pitch + 0.05 - rig.approachCur * 0.04);
     }
 
     // Camera look-ahead (banks smoothly toward inspected 3D card when locked on)
@@ -354,35 +377,36 @@ function FlightRig({
       v.tgt.lerp(v.inspectTarget, rig.lockBlend * 0.78);
     }
     camera.lookAt(v.tgt);
-    camera.rotateZ(Math.max(-0.12, Math.min(0.12, 1.45 * turnRate * (1 - rig.lockBlend))));
+    const warpT = flightState.warpStart ? (now - flightState.warpStart) / WARP_DURATION_MS : 1;
+    const warpRoll = warpT >= 0 && warpT < 1 ? Math.sin(warpT * Math.PI * 2) * 0.18 : 0;
+    camera.rotateZ(Math.max(-0.12, Math.min(0.12, 1.45 * turnRate * (1 - rig.lockBlend))) + warpRoll);
 
-    // 3D Connecting Portal Ring opens clearly ahead of the aircraft and disappears cleanly inside the mist dissolve
+    // Armed 3D Sling-Ring Portal hovers ahead and rushes toward the glider as the user scrolls forward
     const portalGrp = portalAnchorRef.current;
     if (portalGrp) {
-      const diveT = flightState.divePulse ? (now - flightState.divePulse) / 860 : 1;
-      if (flightState.diveShowPortal && diveT >= 0 && diveT < 0.72) {
+      if (flightState.portalArmed && flightState.diveShowPortal) {
         portalGrp.visible = true;
-        const progress = diveT / 0.72;
-        const ease = progress * progress * (3 - 2 * progress);
-        const distAhead = 34 - ease * 38;
+        const openEase = clamp01((now - flightState.portalArmedAt) / 380);
+        const openScale = 1 - Math.pow(1 - openEase, 3);
+        const distAhead = 30 * (1 - rig.approachCur) - 2.5 * rig.approachCur;
         portalGrp.position.copy(v.cam).addScaledVector(v.tan, distAhead);
         portalGrp.lookAt(v.cam);
-        const openScale = Math.min(1, progress * 2.8);
-        portalGrp.scale.setScalar(0.18 + openScale * 0.88);
+        portalGrp.scale.setScalar(0.12 + openScale * (0.88 + rig.approachCur * 0.22));
       } else {
         portalGrp.visible = false;
       }
     }
 
     if (camera instanceof THREE.PerspectiveCamera) {
-      const diveElapsed = flightState.divePulse ? (now - flightState.divePulse) / 860 : 1;
-      const diveFov = diveElapsed < 1 ? Math.sin(diveElapsed * Math.PI) * 16 : 0;
+      const warpFov = warpT >= 0 && warpT < 1 ? Math.sin(warpT * Math.PI) * 54 : 0;
+      const approachFov = rig.approachCur * 16;
       const targetFov =
         (size.width < size.height ? 64 : 52) +
-        diveFov +
+        warpFov +
+        approachFov +
         Math.min(0.12 * Math.abs(flightState.v), 8) * (1 - rig.lockBlend);
       if (Math.abs(camera.fov - targetFov) > 0.01) {
-        camera.fov += (targetFov - camera.fov) * 0.12;
+        camera.fov += (targetFov - camera.fov) * 0.16;
         camera.updateProjectionMatrix();
       }
     }
@@ -501,6 +525,7 @@ export function FlightCanvas({
           onTelemetry={onTelemetry}
           onTourStageSync={onTourStageSync}
         />
+        <SpaceTimeWarp />
         <SpeedStreaks />
         <VolumetricGodRays />
         <CirclingBirds />

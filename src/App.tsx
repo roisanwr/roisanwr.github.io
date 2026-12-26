@@ -78,6 +78,12 @@ export function App() {
     surfaceTint: string;
   } | null>(null);
   const [diveFlashing, setDiveFlashing] = useState(false);
+  const [pendingPortal, setPendingPortal] = useState<{
+    label: string;
+    accent: string;
+    onEnter: () => void;
+  } | null>(null);
+  const [portalCharge, setPortalCharge] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -187,21 +193,102 @@ export function App() {
     });
   }, []);
 
-  const triggerPortalTransit = useCallback(
-    (accent: string, onMidpoint: () => void, spawnRing = true) => {
-      flightState.diveAccent = accent;
-      flightState.diveShowPortal = spawnRing;
-      flightState.divePulse = performance.now();
-      // Give ~0.52s to clearly watch the 3D Portal Ring open and the glider fly straight through it
-      window.setTimeout(() => setDiveFlashing(true), 500);
-      window.setTimeout(() => {
-        flightState.diveShowPortal = false;
-        onMidpoint();
-      }, 660);
-      window.setTimeout(() => setDiveFlashing(false), 880);
-    },
-    [],
-  );
+  const triggerSpaceTimeWarp = useCallback((accent: string, onMidpoint: () => void) => {
+    flightState.portalArmed = false;
+    flightState.diveShowPortal = false;
+    flightState.portalApproach = 0;
+    flightState.diveAccent = accent;
+    flightState.warpStart = performance.now();
+    setPendingPortal(null);
+    setPortalCharge(0);
+
+    // Sync crisp radial shockwave flash with the 3D SpaceTimeWarp hyperspace tunnel peak (460ms)
+    window.setTimeout(() => setDiveFlashing(true), 320);
+    window.setTimeout(() => {
+      onMidpoint();
+    }, 460);
+    window.setTimeout(() => setDiveFlashing(false), 680);
+  }, []);
+
+  const dismissPendingPortal = useCallback(() => {
+    flightState.portalArmed = false;
+    flightState.diveShowPortal = false;
+    flightState.portalApproach = 0;
+    setPendingPortal(null);
+    setPortalCharge(0);
+    flightAudio.playExit();
+  }, []);
+
+  const armPortal = useCallback((label: string, accent: string, onEnter: () => void) => {
+    flightState.diveAccent = accent;
+    flightState.diveShowPortal = true;
+    flightState.portalArmed = true;
+    flightState.portalArmedAt = performance.now();
+    flightState.portalApproach = 0;
+    setPortalCharge(0);
+    setPendingPortal({ label, accent, onEnter });
+  }, []);
+
+  // Scroll forward (wheel or touch swipe) to pilot the glider straight into the armed Sling-Ring Portal!
+  useEffect(() => {
+    if (!pendingPortal) return;
+
+    let entered = false;
+    let lastTouchY: number | null = null;
+
+    const advanceApproach = (delta: number) => {
+      if (entered) return;
+      const next = Math.max(0, Math.min(1, flightState.portalApproach + delta));
+      flightState.portalApproach = next;
+      setPortalCharge(next);
+      if (next >= 1) {
+        entered = true;
+        flightAudio.playEnter();
+        triggerSpaceTimeWarp(pendingPortal.accent, pendingPortal.onEnter);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      advanceApproach(e.deltaY * 0.0016);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) lastTouchY = e.touches[0].clientY;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (lastTouchY === null || e.touches.length === 0) return;
+      const y = e.touches[0].clientY;
+      const dy = lastTouchY - y; // swipe up = fly forward into portal
+      lastTouchY = y;
+      if (Math.abs(dy) > 1) {
+        e.preventDefault();
+        advanceApproach(dy * 0.0045);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dismissPendingPortal();
+      } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        advanceApproach(0.35);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [pendingPortal, triggerSpaceTimeWarp, dismissPendingPortal]);
 
   const handleSelectProject = useCallback(
     (project: TunnelProject) => {
@@ -213,21 +300,25 @@ export function App() {
         autopilotToU(Math.max(0.02, project.u - 0.024), true);
         const corridor = buildProjectCorridor(project);
         const resumeAfterU = Math.min(0.92, project.u + 0.018);
-        triggerPortalTransit(project.accent, () => {
-          flightState.inspectU = null;
+        setDialogOpen(false);
+        setActiveProject(null);
+        flightState.inspectU = null;
+
+        // Open the Sling-Ring Portal ahead and let the user scroll to fly through it!
+        armPortal(project.title, project.accent, () => {
           flightState.tourActive = true;
           flightState.tourP = 0.05;
           flightState.tourTargetP = TOUR_VIEW_US[0];
           flightState.tourStage = 0;
-          setDialogOpen(false);
-          setActiveProject(null);
           setCorridorStack([{ corridor, resumeU: resumeAfterU, sourceProject: project }]);
           setTourStage(0);
         });
         return;
       }
 
-      // Modal-only projects open directly without a 3D portal transition
+      // Modal-only projects open directly without a 3D portal
+      flightState.portalArmed = false;
+      setPendingPortal(null);
       flightState.tourActive = false;
       setCorridorStack([]);
       flightState.inspectU = project.u;
@@ -236,7 +327,7 @@ export function App() {
       setActiveProject(project);
       setDialogOpen(true);
     },
-    [autopilotToU, triggerPortalTransit],
+    [autopilotToU, armPortal],
   );
 
   const handleChangeTourStage = useCallback((nextStage: number) => {
@@ -264,9 +355,8 @@ export function App() {
         return;
       }
 
-      // Nested Portal: fly through a new 3D Portal Ring into the deeper branch corridor!
+      // Nested Portal: open a new 3D Sling-Ring Portal ahead and let the user scroll through it!
       if (exitLockRef.current) return;
-      exitLockRef.current = true;
       flightAudio.playEnter();
       const targetCorridor = card.action.targetCorridor;
       const nextStageAfterBranch = Math.min(
@@ -275,7 +365,7 @@ export function App() {
       );
       const returnU = TOUR_VIEW_US[nextStageAfterBranch] ?? TOUR_VIEW_US[cardStage] ?? 0.57;
 
-      triggerPortalTransit(targetCorridor.accent, () => {
+      armPortal(targetCorridor.breadcrumbLabel, targetCorridor.accent, () => {
         flightState.tourP = 0.05;
         flightState.tourTargetP = TOUR_VIEW_US[0];
         flightState.tourStage = 0;
@@ -284,12 +374,9 @@ export function App() {
           ...prev,
           { corridor: targetCorridor, resumeU: returnU },
         ]);
-        window.setTimeout(() => {
-          exitLockRef.current = false;
-        }, 450);
       });
     },
-    [corridorStack, triggerPortalTransit],
+    [corridorStack, armPortal],
   );
 
   const handleExitTour = useCallback(() => {
@@ -300,76 +387,62 @@ export function App() {
     flightAudio.playExit();
     setStoryModal(null);
 
-    const alreadyFacingExitPortal = flightState.tourP > 0.68;
-    if (alreadyFacingExitPortal) {
-      // Fly straight through the existing Exit Portal at the end of the corridor instead of spawning a second portal
+    if (flightState.tourP > 0.68) {
       flightState.tourTargetP = 1.0;
     }
 
-    triggerPortalTransit(
-      topEntry.corridor.accent,
-      () => {
-        if (isNested) {
-          // Pop back to parent Project Story corridor right after the branch card
-          flightState.tourP = topEntry.resumeU;
-          flightState.tourTargetP = topEntry.resumeU;
-          setCorridorStack((prev) => prev.slice(0, -1));
-        } else {
-          // Return cleanly to Main Sky right AFTER the project we just toured
-          flightState.tourActive = false;
-          flightState.tourStage = 0;
-          flightState.tourP = 0;
-          flightState.tourTargetP = 0;
-          flightState.p = topEntry.resumeU;
-          setCorridorStack([]);
-          setTourStage(0);
-          autopilotToU(topEntry.resumeU, true);
-        }
-        window.setTimeout(() => {
-          exitLockRef.current = false;
-        }, 450);
-      },
-      !alreadyFacingExitPortal,
-    );
-  }, [corridorStack, triggerPortalTransit, autopilotToU]);
+    triggerSpaceTimeWarp(topEntry.corridor.accent, () => {
+      if (isNested) {
+        flightState.tourP = topEntry.resumeU;
+        flightState.tourTargetP = topEntry.resumeU;
+        setCorridorStack((prev) => prev.slice(0, -1));
+      } else {
+        flightState.tourActive = false;
+        flightState.tourStage = 0;
+        flightState.tourP = 0;
+        flightState.tourTargetP = 0;
+        flightState.p = topEntry.resumeU;
+        setCorridorStack([]);
+        setTourStage(0);
+        autopilotToU(topEntry.resumeU, true);
+      }
+      window.setTimeout(() => {
+        exitLockRef.current = false;
+      }, 450);
+    });
+  }, [corridorStack, triggerSpaceTimeWarp, autopilotToU]);
 
   const handleJumpBreadcrumb = useCallback(
     (depthIndex: number) => {
       if (exitLockRef.current || corridorStack.length === 0) return;
       if (depthIndex < 0) {
-        // Jump all the way back to Main Sky after the root project
         exitLockRef.current = true;
         const rootEntry = corridorStack[0];
         flightAudio.playExit();
         setStoryModal(null);
-        const alreadyFacingExitPortal = flightState.tourP > 0.68;
-        if (alreadyFacingExitPortal) {
+        if (flightState.tourP > 0.68) {
           flightState.tourTargetP = 1.0;
         }
-        triggerPortalTransit(
-          rootEntry.corridor.accent,
-          () => {
-            flightState.tourActive = false;
-            flightState.tourStage = 0;
-            flightState.tourP = 0;
-            flightState.tourTargetP = 0;
-            flightState.p = rootEntry.resumeU;
-            setCorridorStack([]);
-            setTourStage(0);
-            autopilotToU(rootEntry.resumeU, true);
-            window.setTimeout(() => {
-              exitLockRef.current = false;
-            }, 450);
-          },
-          !alreadyFacingExitPortal,
-        );
+        triggerSpaceTimeWarp(rootEntry.corridor.accent, () => {
+          flightState.tourActive = false;
+          flightState.tourStage = 0;
+          flightState.tourP = 0;
+          flightState.tourTargetP = 0;
+          flightState.p = rootEntry.resumeU;
+          setCorridorStack([]);
+          setTourStage(0);
+          autopilotToU(rootEntry.resumeU, true);
+          window.setTimeout(() => {
+            exitLockRef.current = false;
+          }, 450);
+        });
         return;
       }
       if (depthIndex < corridorStack.length - 1) {
         handleExitTour();
       }
     },
-    [corridorStack, triggerPortalTransit, autopilotToU, handleExitTour],
+    [corridorStack, triggerSpaceTimeWarp, autopilotToU, handleExitTour],
   );
 
   const handleOpenTourSheet = useCallback(() => {
@@ -445,19 +518,20 @@ export function App() {
   const activeCorridor = corridorStack[corridorStack.length - 1]?.corridor ?? null;
   const inTour = Boolean(activeCorridor);
   const anyModalOpen = dialogOpen || indexOpen || Boolean(storyModal);
+  const lockMainScroll = anyModalOpen || Boolean(pendingPortal);
 
-  // Pause Lenis smooth-wheel while any native <dialog> is open so wheel scrolls the dialog, not the plane!
+  // Pause Lenis smooth-wheel while any native <dialog> is open OR an armed 3D portal is waiting for scroll-through!
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (anyModalOpen) {
+    if (lockMainScroll) {
       lenis.stop();
     } else {
       lenis.start();
     }
-  }, [anyModalOpen]);
-  const showIntroOverlay = telemetry.progress < 0.055 && !activeProject && !inTour;
-  const showFlightHud = !inEditorial && !activeProject && !inTour;
+  }, [lockMainScroll]);
+  const showIntroOverlay = telemetry.progress < 0.055 && !activeProject && !inTour && !pendingPortal;
+  const showFlightHud = !inEditorial && !activeProject && !inTour && !pendingPortal;
   const showGoldenBanner = !inEditorial && telemetry.progress > 0.87 && !activeProject && !inTour;
 
   const activeGateLabel = (gate: PortalGateSpec | null) =>
@@ -597,11 +671,55 @@ export function App() {
       </header>
       )}
 
-      {/* Brief luminous mist flash when diving into a 3C / 3C+ project portal */}
+      {/* Crisp Radial Space-Time Shockwave Flash synced with 3D SpaceTimeWarp tunnel */}
       <div className={`dive-veil ${diveFlashing ? 'is-active' : ''}`} aria-hidden="true" />
 
+      {/* Armed 3D Portal Prompt: scroll forward to pilot the glider straight through the Sling-Ring */}
+      {pendingPortal && (
+        <div
+          className="portal-ready-hud"
+          role="status"
+          aria-live="polite"
+          style={{ '--portal-accent': pendingPortal.accent } as React.CSSProperties}
+        >
+          <div className="portal-ready-pill">
+            <div className="portal-ready-copy">
+              <span className="portal-ready-kicker">PORTAL OPEN · {pendingPortal.label.toUpperCase()}</span>
+              <span className="portal-ready-sub">
+                Scroll forward to fly into the portal
+              </span>
+              <div className="portal-charge-track" aria-hidden="true">
+                <div
+                  className="portal-charge-fill"
+                  style={{ transform: `scaleX(${Math.max(0.06, portalCharge)})` }}
+                />
+              </div>
+            </div>
+            <div className="portal-ready-actions">
+              <button
+                type="button"
+                className="portal-dive-now-btn"
+                onClick={() => {
+                  flightAudio.playEnter();
+                  triggerSpaceTimeWarp(pendingPortal.accent, pendingPortal.onEnter);
+                }}
+              >
+                Warp Now -&gt;
+              </button>
+              <button
+                type="button"
+                className="portal-cancel-btn"
+                onClick={dismissPendingPortal}
+              >
+                Close (Esc)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 3C+ Recursive Portal Story HUD with Breadcrumb */}
-      {corridorStack.length > 0 && !dialogOpen && !storyModal && (
+      {corridorStack.length > 0 && !dialogOpen && !storyModal && !pendingPortal && (
         <ProjectTourHud
           corridorStack={corridorStack.map((item) => item.corridor)}
           stage={tourStage}

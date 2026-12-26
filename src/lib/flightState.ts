@@ -19,10 +19,18 @@ export const flightState = {
   /** Lock-on inspection target for 3C dive-in */
   inspectU: null as number | null,
   inspectSide: 1 as -1 | 1,
-  /** Timestamp (performance.now()) for 3C / 3C+ 3D Portal Dive-In sequence */
+  /** Timestamp (performance.now()) for legacy pulse / speed boost */
   divePulse: 0,
-  /** Whether to materialize the transient dive-in portal ring (false when flying through an existing exit portal) */
+  /** Whether to materialize the transient dive-in portal ring */
   diveShowPortal: true,
+  /** True when a Sling-Ring portal is open ahead waiting for the user to scroll through it */
+  portalArmed: false,
+  /** Timestamp when the armed portal opened (for smooth scale-in) */
+  portalArmedAt: 0,
+  /** Scroll-driven approach progress (0 = hovering ahead, 1 = nose crosses portal -> warp!) */
+  portalApproach: 0,
+  /** Timestamp (performance.now()) when the 3D Space-Time Warp tunnel triggers */
+  warpStart: 0,
   /** Accent color of the currently active connecting 3D portal */
   diveAccent: '#1A2FFB',
   /** True while flying inside a 3C+ Mini Flight Tour for a flagship project */

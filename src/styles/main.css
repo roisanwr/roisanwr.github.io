@@ -132,7 +132,24 @@
 }
 
 :root[data-theme='night'] .dive-veil {
-  background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.92), rgba(7, 13, 31, 0.82));
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(96, 165, 250, 0.55) 28%,
+    rgba(6, 12, 32, 0.92) 72%
+  );
+}
+
+:root[data-theme='night'] .portal-ready-pill {
+  background: rgba(10, 17, 34, 0.9);
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: 0 16px 40px rgba(2, 6, 23, 0.6);
+}
+
+:root[data-theme='night'] .portal-cancel-btn {
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.3);
 }
 
 /* Night Mode Editorial Journey & Contact Sections */
@@ -1708,20 +1725,123 @@ dialog.index-dialog::backdrop {
   color: var(--ink-secondary);
 }
 
-/* 3C / 3C+ Smooth Portal Mist Dissolve */
+/* Space-Time Radial Shockwave Flash (paired with 3D SpaceTimeWarp hyperspace tunnel) */
 .dive-veil {
   position: fixed;
   inset: 0;
   z-index: 95;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92), rgba(235, 241, 255, 0.78));
-  backdrop-filter: blur(10px);
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.75);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(147, 197, 253, 0.62) 26%,
+    rgba(11, 18, 42, 0.86) 72%
+  );
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dive-veil.is-active {
-  opacity: 1;
+  opacity: 0.92;
+  transform: scale(1.18);
+}
+
+/* Armed 3D Portal Scroll-Through Prompt */
+.portal-ready-hud {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 75;
+  width: min(560px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.portal-ready-pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 16px 40px rgba(11, 14, 20, 0.14);
+}
+
+.portal-ready-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.portal-ready-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--portal-accent, var(--accent));
+  letter-spacing: 0.04em;
+}
+
+.portal-ready-sub {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.portal-charge-track {
+  margin-top: 4px;
+  height: 5px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background: rgba(148, 163, 184, 0.28);
+  overflow: hidden;
+}
+
+.portal-charge-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: 0 50%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--portal-accent, var(--accent)), #ff7a1a);
+  transition: transform 0.08s linear;
+}
+
+.portal-ready-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.portal-dive-now-btn,
+.portal-cancel-btn {
+  appearance: none;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.portal-dive-now-btn {
+  border: 1px solid var(--portal-accent, var(--accent));
+  background: var(--portal-accent, var(--accent));
+  color: #ffffff;
+}
+
+.portal-cancel-btn {
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
 }
 
 /* 3C+ Mini Flight Tour HUD */
