@@ -1,0 +1,742 @@
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import Lenis from 'lenis';
+import { profile } from './data/profile';
+import {
+  altitudeStops,
+  tunnelProjects,
+  type PortalGateSpec,
+  type TunnelProject,
+} from './data/flightTimeline';
+import { flightState } from './lib/flightState';
+import { FlightCanvas, type TelemetrySnapshot } from './scene/FlightCanvas';
+import { DEFAULT_HERO_AIRCRAFT, type HeroAircraftId } from './scene/AircraftModels';
+import { ProjectDialog } from './components/ProjectDialog';
+import { ProjectIndexDrawer } from './components/ProjectIndexDrawer';
+import { ProjectTourHud } from './components/ProjectTourHud';
+import { StoryCardModal } from './components/StoryCardModal';
+import { TOUR_VIEW_US } from './scene/ProjectTourScene';
+import {
+  buildProjectCorridor,
+  type StoryCardNode,
+  type StoryCorridor,
+  type StoryModalDetail,
+} from './data/storyCorridors';
+import { JourneyContact } from './components/JourneyContact';
+import { flightAudio } from './utils/sound';
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class WebGLErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
+export function App() {
+  const flightTrackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  const [telemetry, setTelemetry] = useState<TelemetrySnapshot>({
+    altitudeFt: 3200,
+    activeGate: null,
+    nearestProject: null,
+    progress: 0,
+  });
+  const [inEditorial, setInEditorial] = useState(false);
+  const [hoveredProject, setHoveredProject] = useState<TunnelProject | null>(null);
+  const [activeProject, setActiveProject] = useState<TunnelProject | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [indexOpen, setIndexOpen] = useState(false);
+  const [skyMode, setSkyMode] = useState<'auto' | 'day' | 'night'>(() => {
+    if (typeof window === 'undefined') return 'auto';
+    const saved = window.localStorage.getItem('sky_theme_mode');
+    return saved === 'day' || saved === 'night' || saved === 'auto' ? saved : 'auto';
+  });
+  const [clockNight, setClockNight] = useState<boolean>(() => {
+    const h = new Date().getHours();
+    return h >= 18 || h < 6;
+  });
+  const isNight = skyMode === 'night' || (skyMode === 'auto' && clockNight);
+  const [heroAircraft, setHeroAircraft] = useState<HeroAircraftId>(DEFAULT_HERO_AIRCRAFT);
+  const [corridorStack, setCorridorStack] = useState<
+    Array<{ corridor: StoryCorridor; resumeU: number; sourceProject?: TunnelProject }>
+  >([]);
+  const [tourStage, setTourStage] = useState(0);
+  const [storyModal, setStoryModal] = useState<{
+    detail: StoryModalDetail;
+    accent: string;
+    surfaceTint: string;
+  } | null>(null);
+  const [diveFlashing, setDiveFlashing] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [motionPaused, setMotionPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [webglSupported, setWebglSupported] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onMq = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onMq);
+
+    try {
+      const c = document.createElement('canvas');
+      if (!c.getContext('webgl2') && !c.getContext('webgl')) {
+        setWebglSupported(false);
+      }
+    } catch {
+      setWebglSupported(false);
+    }
+
+    return () => mq.removeEventListener('change', onMq);
+  }, []);
+
+  // Lenis smooth scroll engine + pointer parallax driving flightState.p / v / mx / my
+  useEffect(() => {
+    const hasNativeScrollTimeline = window.CSS?.supports?.('animation-timeline', 'scroll()') ?? false;
+    let rafId = 0;
+    let lastScrollY = window.scrollY;
+    let lastTime = performance.now();
+
+    const lenis = reducedMotion
+      ? null
+      : new Lenis({
+          lerp: 0.085,
+          smoothWheel: true,
+        });
+    lenisRef.current = lenis;
+
+    const updateFlightScroll = () => {
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastTime) / 1000);
+      const scrollY = window.scrollY;
+      const rawVel = (scrollY - lastScrollY) / dt;
+      lastScrollY = scrollY;
+      lastTime = now;
+
+      flightState.v += (rawVel * 0.035 - flightState.v) * 0.16;
+
+      const doc = document.documentElement;
+      const maxDoc = Math.max(1, doc.scrollHeight - window.innerHeight);
+      if (!hasNativeScrollTimeline && progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / maxDoc))})`;
+      }
+
+      const track = flightTrackRef.current;
+      if (track) {
+        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+        const p = Math.min(1, Math.max(0, scrollY / scrollable));
+        flightState.p = p;
+        const rect = track.getBoundingClientRect();
+        setInEditorial(rect.bottom < window.innerHeight * 0.45);
+      }
+    };
+
+    const raf = (time: number) => {
+      lenis?.raf(time);
+      updateFlightScroll();
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    const onPointerMove = (e: PointerEvent) => {
+      flightState.mx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      flightState.my = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onPointerMove);
+      lenis?.destroy();
+      lenisRef.current = null;
+    };
+  }, [reducedMotion]);
+
+  const autopilotToU = useCallback(
+    (u: number, instant = false) => {
+      const track = flightTrackRef.current;
+      if (!track) return;
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      const targetY = scrollable * Math.min(1, Math.max(0, u));
+      if (lenisRef.current && !instant) {
+        lenisRef.current.scrollTo(targetY, { duration: 1.25 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: instant || reducedMotion ? 'auto' : 'smooth' });
+      }
+    },
+    [reducedMotion],
+  );
+
+  const handleHoverProject = useCallback((project: TunnelProject | null) => {
+    setHoveredProject((prev) => {
+      if (project && prev?.id !== project.id) {
+        flightAudio.playHover();
+      }
+      return project;
+    });
+  }, []);
+
+  const triggerPortalTransit = useCallback((accent: string, onMidpoint: () => void) => {
+    flightState.diveAccent = accent;
+    flightState.divePulse = performance.now();
+    // Give ~0.52s to clearly watch the 3D Portal Ring open and the glider fly straight through it
+    window.setTimeout(() => setDiveFlashing(true), 500);
+    window.setTimeout(() => {
+      onMidpoint();
+    }, 660);
+    window.setTimeout(() => setDiveFlashing(false), 880);
+  }, []);
+
+  const handleSelectProject = useCallback(
+    (project: TunnelProject) => {
+      flightAudio.playEnter();
+      setHoveredProject(null);
+      setStoryModal(null);
+
+      if (project.experienceMode === '3c-plus') {
+        autopilotToU(Math.max(0.02, project.u - 0.024), true);
+        const corridor = buildProjectCorridor(project);
+        const resumeAfterU = Math.min(0.92, project.u + 0.018);
+        triggerPortalTransit(project.accent, () => {
+          flightState.inspectU = null;
+          flightState.tourActive = true;
+          flightState.tourP = 0.02;
+          flightState.tourTargetP = TOUR_VIEW_US[0];
+          flightState.tourStage = 0;
+          setDialogOpen(false);
+          setActiveProject(null);
+          setCorridorStack([{ corridor, resumeU: resumeAfterU, sourceProject: project }]);
+          setTourStage(0);
+        });
+        return;
+      }
+
+      // Modal-only projects open directly without a 3D portal transition
+      flightState.tourActive = false;
+      setCorridorStack([]);
+      flightState.inspectU = project.u;
+      flightState.inspectSide = project.side;
+      autopilotToU(Math.max(0.02, project.u - 0.024), true);
+      setActiveProject(project);
+      setDialogOpen(true);
+    },
+    [autopilotToU, triggerPortalTransit],
+  );
+
+  const handleChangeTourStage = useCallback((nextStage: number) => {
+    flightAudio.playGatePass();
+    flightState.tourTargetP = TOUR_VIEW_US[nextStage] ?? 0.13;
+    flightState.tourStage = nextStage;
+    setTourStage(nextStage);
+  }, []);
+
+  const exitLockRef = useRef(false);
+
+  const handleActivateTourCard = useCallback(
+    (card: StoryCardNode, cardStage: number) => {
+      const currentEntry = corridorStack[corridorStack.length - 1];
+      if (!currentEntry) return;
+
+      if (card.action.type === 'modal') {
+        flightAudio.playEnter();
+        flightState.tourTargetP = TOUR_VIEW_US[cardStage] ?? flightState.tourTargetP;
+        setStoryModal({
+          detail: card.action.detail,
+          accent: currentEntry.corridor.accent,
+          surfaceTint: currentEntry.corridor.surfaceTint,
+        });
+        return;
+      }
+
+      // Nested Portal: fly through a new 3D Portal Ring into the deeper branch corridor!
+      if (exitLockRef.current) return;
+      exitLockRef.current = true;
+      flightAudio.playEnter();
+      const targetCorridor = card.action.targetCorridor;
+      const nextStageAfterBranch = Math.min(
+        currentEntry.corridor.cards.length - 1,
+        cardStage + 1,
+      );
+      const returnU = TOUR_VIEW_US[nextStageAfterBranch] ?? TOUR_VIEW_US[cardStage] ?? 0.57;
+
+      triggerPortalTransit(targetCorridor.accent, () => {
+        flightState.tourP = 0.02;
+        flightState.tourTargetP = TOUR_VIEW_US[0];
+        flightState.tourStage = 0;
+        setTourStage(0);
+        setCorridorStack((prev) => [
+          ...prev,
+          { corridor: targetCorridor, resumeU: returnU },
+        ]);
+        window.setTimeout(() => {
+          exitLockRef.current = false;
+        }, 450);
+      });
+    },
+    [corridorStack, triggerPortalTransit],
+  );
+
+  const handleExitTour = useCallback(() => {
+    if (exitLockRef.current || corridorStack.length === 0) return;
+    exitLockRef.current = true;
+    const topEntry = corridorStack[corridorStack.length - 1];
+    const isNested = corridorStack.length > 1;
+    flightAudio.playExit();
+    setStoryModal(null);
+
+    triggerPortalTransit(topEntry.corridor.accent, () => {
+      if (isNested) {
+        // Pop back to parent Project Story corridor right after the branch card
+        flightState.tourP = topEntry.resumeU;
+        flightState.tourTargetP = topEntry.resumeU;
+        setCorridorStack((prev) => prev.slice(0, -1));
+      } else {
+        // Return cleanly to Main Sky right AFTER the project we just toured
+        flightState.tourActive = false;
+        flightState.tourStage = 0;
+        flightState.tourP = 0;
+        flightState.tourTargetP = 0;
+        flightState.p = topEntry.resumeU;
+        setCorridorStack([]);
+        setTourStage(0);
+        autopilotToU(topEntry.resumeU, true);
+      }
+      window.setTimeout(() => {
+        exitLockRef.current = false;
+      }, 450);
+    });
+  }, [corridorStack, triggerPortalTransit, autopilotToU]);
+
+  const handleJumpBreadcrumb = useCallback(
+    (depthIndex: number) => {
+      if (exitLockRef.current || corridorStack.length === 0) return;
+      if (depthIndex < 0) {
+        // Jump all the way back to Main Sky after the root project
+        exitLockRef.current = true;
+        const rootEntry = corridorStack[0];
+        flightAudio.playExit();
+        setStoryModal(null);
+        triggerPortalTransit(rootEntry.corridor.accent, () => {
+          flightState.tourActive = false;
+          flightState.tourStage = 0;
+          flightState.tourP = 0;
+          flightState.tourTargetP = 0;
+          flightState.p = rootEntry.resumeU;
+          setCorridorStack([]);
+          setTourStage(0);
+          autopilotToU(rootEntry.resumeU, true);
+          window.setTimeout(() => {
+            exitLockRef.current = false;
+          }, 450);
+        });
+        return;
+      }
+      if (depthIndex < corridorStack.length - 1) {
+        handleExitTour();
+      }
+    },
+    [corridorStack, triggerPortalTransit, autopilotToU, handleExitTour],
+  );
+
+  const handleOpenTourSheet = useCallback(() => {
+    const rootProject = corridorStack[0]?.sourceProject;
+    if (!rootProject) return;
+    setActiveProject(rootProject);
+    setDialogOpen(true);
+  }, [corridorStack]);
+
+  const handleCloseProject = useCallback(() => {
+    flightAudio.playExit();
+    flightState.inspectU = null;
+    flightState.inspectSide = 1;
+    setDialogOpen(false);
+    setActiveProject(null);
+  }, []);
+
+  const handleNavigateProject = useCallback(
+    (next: TunnelProject) => {
+      flightAudio.playEnter();
+      flightState.inspectU = next.u;
+      flightState.inspectSide = next.side;
+      autopilotToU(Math.max(0.02, next.u - 0.024), true);
+      setActiveProject(next);
+      setDialogOpen(true);
+    },
+    [autopilotToU],
+  );
+
+  // Sync live 3D night flag + HTML data-theme attribute & watch clock in AUTO mode
+  useEffect(() => {
+    flightState.isNight = isNight;
+    document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+  }, [isNight]);
+
+  useEffect(() => {
+    if (skyMode !== 'auto') return;
+    const checkClock = () => {
+      const h = new Date().getHours();
+      setClockNight(h >= 18 || h < 6);
+    };
+    checkClock();
+    const id = window.setInterval(checkClock, 60000);
+    return () => window.clearInterval(id);
+  }, [skyMode]);
+
+  const cycleSkyMode = () => {
+    const next = skyMode === 'auto' ? 'day' : skyMode === 'day' ? 'night' : 'auto';
+    setSkyMode(next);
+    window.localStorage.setItem('sky_theme_mode', next);
+  };
+
+  const skyModeLabel =
+    skyMode === 'auto'
+      ? `AUTO · ${isNight ? 'NIGHT' : 'DAY'}`
+      : skyMode === 'night'
+        ? 'NIGHT SKY'
+        : 'DAY SKY';
+
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    flightAudio.setEnabled(next);
+  };
+
+  const toggleMotion = () => {
+    const next = !motionPaused;
+    setMotionPaused(next);
+    flightState.paused = next;
+  };
+
+  const activeCard = hoveredProject ?? telemetry.nearestProject;
+  const activeCorridor = corridorStack[corridorStack.length - 1]?.corridor ?? null;
+  const inTour = Boolean(activeCorridor);
+  const showIntroOverlay = telemetry.progress < 0.055 && !activeProject && !inTour;
+  const showFlightHud = !inEditorial && !activeProject && !inTour;
+  const showGoldenBanner = !inEditorial && telemetry.progress > 0.87 && !activeProject && !inTour;
+
+  const activeGateLabel = (gate: PortalGateSpec | null) =>
+    gate ? `${gate.year} · ${gate.chapter}` : 'TAKEOFF · JAKARTA';
+
+  const fallbackGallery = (
+    <section className="webgl-fallback" aria-label="Projects fallback gallery">
+      <div className="editorial-container">
+        <p className="section-index">WEBGL FALLBACK</p>
+        <h2 className="section-subheading">
+          Hardware WebGL is unavailable in this browser. Explore all {tunnelProjects.length} projects below.
+        </h2>
+        <div className="fallback-grid">
+          {tunnelProjects.map((proj) => (
+            <button
+              key={proj.id}
+              type="button"
+              className="fallback-card"
+              onClick={() => handleSelectProject(proj)}
+            >
+              <span className="mono-tag">
+                {proj.indexLabel} | {proj.year}
+              </span>
+              <strong>{proj.title}</strong>
+              <span>{proj.subtitle}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="app-root">
+      <a href="#main-heading" className="skip-link visually-hidden">
+        Skip to main content
+      </a>
+
+      <div
+        id="scroll-progress"
+        ref={progressBarRef}
+        className="scroll-progress-bar"
+        aria-hidden="true"
+      />
+
+      {/* Full-viewport 3D Portal Gate Flight World */}
+      {webglSupported ? (
+        <WebGLErrorBoundary fallback={fallbackGallery}>
+          <FlightCanvas
+            heroAircraft={heroAircraft}
+            activeProject={activeProject}
+            hoveredProject={hoveredProject}
+            activeCorridor={activeCorridor}
+            onActivateTourCard={handleActivateTourCard}
+            onTourStageSync={setTourStage}
+            onHoverProject={handleHoverProject}
+            onSelectProject={handleSelectProject}
+            onTelemetry={setTelemetry}
+          />
+        </WebGLErrorBoundary>
+      ) : null}
+
+      {/* Minimal Floating Top Studio Chrome (hidden during 3C+ Tour) */}
+      {!inTour && (
+      <header className="studio-chrome">
+        <a
+          href="#top"
+          className="wordmark-pill"
+          onClick={(e) => {
+            e.preventDefault();
+            autopilotToU(0);
+          }}
+        >
+          <span className="wordmark-mark" aria-hidden="true">RA</span>
+          <span className="wordmark-text">{profile.shortName}</span>
+        </a>
+
+        <div className="chrome-right">
+          <div className="altitude-readout" aria-live="off">
+            <span className="alt-era">{activeGateLabel(telemetry.activeGate)}</span>
+            <span className="alt-sep" aria-hidden="true">|</span>
+            <span className="alt-ft">{telemetry.altitudeFt.toLocaleString()} FT</span>
+          </div>
+
+          <nav className="pill-nav" aria-label="Primary">
+            <button
+              type="button"
+              className={`pill-nav-item ${!inEditorial ? 'is-active' : ''}`}
+              onClick={() => autopilotToU(0.085)}
+            >
+              FLIGHT
+            </button>
+            <span className="pill-divider" aria-hidden="true" />
+            <a href="#journey" className="pill-nav-item">
+              JOURNEY
+            </a>
+            <span className="pill-divider" aria-hidden="true" />
+            <a href="#contact" className="pill-nav-item">
+              CONTACT
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            className="mini-toggle"
+            title="Cycle Sky Time: Auto (by local clock) -> Day -> Night"
+            onClick={cycleSkyMode}
+          >
+            {skyModeLabel}
+          </button>
+          <button
+            type="button"
+            className="mini-toggle"
+            title="Switch between Concept Glider (2C) and Gulfstream G650 (2A)"
+            onClick={() => setHeroAircraft((a) => (a === 'glider' ? 'g650' : 'glider'))}
+          >
+            {heroAircraft === 'glider' ? '2C GLIDER' : '2A G650'}
+          </button>
+          <button
+            type="button"
+            className="mini-toggle"
+            aria-pressed={soundEnabled}
+            onClick={toggleSound}
+          >
+            {soundEnabled ? 'SFX ON' : 'SFX OFF'}
+          </button>
+          <button
+            type="button"
+            className="mini-toggle"
+            aria-pressed={motionPaused}
+            onClick={toggleMotion}
+          >
+            {motionPaused ? 'PLAY' : 'PAUSE'}
+          </button>
+        </div>
+      </header>
+      )}
+
+      {/* Brief luminous mist flash when diving into a 3C / 3C+ project portal */}
+      <div className={`dive-veil ${diveFlashing ? 'is-active' : ''}`} aria-hidden="true" />
+
+      {/* 3C+ Recursive Portal Story HUD with Breadcrumb */}
+      {corridorStack.length > 0 && !dialogOpen && !storyModal && (
+        <ProjectTourHud
+          corridorStack={corridorStack.map((item) => item.corridor)}
+          stage={tourStage}
+          hasFullCaseSheet={Boolean(corridorStack[0]?.sourceProject)}
+          onChangeStage={handleChangeTourStage}
+          onActivateCard={handleActivateTourCard}
+          onJumpBreadcrumb={handleJumpBreadcrumb}
+          onExit={handleExitTour}
+          onOpenFullSheet={handleOpenTourSheet}
+        />
+      )}
+
+      <main id="top">
+        {/* Scrollable 3D Flight Tunnel Track */}
+        <section
+          id="flight-corridor"
+          ref={flightTrackRef}
+          className="flight-scroll-track"
+          aria-label="3D Cloud-Pocket Waypoints Portfolio"
+        >
+          {/* Act 1: Editorial Intro Floating Cleanly Over Live Morning Sky + Idle Jet */}
+          <div className={`intro-sky-overlay ${showIntroOverlay ? 'is-visible' : 'is-receded'}`}>
+            <div className="intro-sky-card">
+              <p className="intro-kicker">
+                CLOUD-POCKET WAYPOINTS // {profile.location.toUpperCase()}
+              </p>
+              <h1 id="main-heading" tabIndex={-1} className="intro-name">
+                {profile.fullName}
+              </h1>
+              <p className="intro-lead">{profile.headline}</p>
+              <p className="intro-desc">
+                Scroll to fly through volumetric cloud pockets where each project emerges from the mist beside giant floating sky years.
+              </p>
+
+              <div className="intro-actions">
+                <button
+                  type="button"
+                  className="btn-solid"
+                  onClick={() => autopilotToU(0.085)}
+                >
+                  Enter Cloud Corridor
+                </button>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setIndexOpen(true)}
+                >
+                  Flight Manifest ({tunnelProjects.length})
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {!webglSupported && fallbackGallery}
+        </section>
+
+        {/* Act 3: Above-the-Clouds Editorial Journey, Experience, Stack & Contact */}
+        <JourneyContact
+          onOpenIndex={() => setIndexOpen(true)}
+          onReturnToFlight={() => autopilotToU(0.085)}
+        />
+      </main>
+
+      {/* Right Vertical Altitude & Year Autopilot Rail */}
+      <aside
+        className={`altitude-rail ${showFlightHud ? 'is-visible' : ''}`}
+        aria-label="Flight timeline years"
+        aria-hidden={!showFlightHud}
+      >
+        <ul className="altitude-stops">
+          {altitudeStops.map((stop, i) => {
+            const nextStop = altitudeStops[i + 1];
+            const isCurrent =
+              telemetry.progress >= stop.u - 0.025 &&
+              (!nextStop || telemetry.progress < nextStop.u - 0.025);
+            return (
+              <li key={stop.id}>
+                <button
+                  type="button"
+                  className={`altitude-stop-btn ${isCurrent ? 'is-current' : ''}`}
+                  tabIndex={showFlightHud ? 0 : -1}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  onClick={() => autopilotToU(stop.u)}
+                >
+                  <span className="stop-label">{stop.label}</span>
+                  <span className="stop-tick" aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
+
+      {/* Bottom Flight Waypoint & Manifest HUD */}
+      <div
+        className={`waypoint-hud ${showFlightHud && !showIntroOverlay ? 'is-visible' : ''}`}
+        aria-hidden={!showFlightHud || showIntroOverlay}
+      >
+        {activeCard ? (
+          <button
+            type="button"
+            className="waypoint-focus-btn"
+            tabIndex={showFlightHud && !showIntroOverlay ? 0 : -1}
+            onClick={() => handleSelectProject(activeCard)}
+          >
+            <span
+              className="waypoint-swatch"
+              style={{ backgroundColor: activeCard.accent }}
+              aria-hidden="true"
+            />
+            <span className="waypoint-idx">
+              {activeCard.indexLabel} / 0{tunnelProjects.length}
+            </span>
+            <span className="waypoint-title">{activeCard.title}</span>
+            <span className="waypoint-cta">
+              {activeCard.experienceMode === '3c-plus' ? 'Enter Portal Story ->' : 'Read Case Study ->'}
+            </span>
+          </button>
+        ) : (
+          <div className="waypoint-hint">
+            Scroll through Cloud Pockets · Click any project card to read Case Study or enter Portal Story
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="manifest-btn"
+          tabIndex={showFlightHud && !showIntroOverlay ? 0 : -1}
+          onClick={() => setIndexOpen(true)}
+        >
+          Manifest ({tunnelProjects.length})
+        </button>
+      </div>
+
+      {/* Above-the-Clouds Golden Sky Banner */}
+      <div
+        className={`golden-sky-banner ${showGoldenBanner ? 'is-visible' : ''}`}
+        aria-hidden={!showGoldenBanner}
+      >
+        <p className="golden-kicker">35,000 FT // ABOVE THE CLOUDS</p>
+        <p className="golden-text">
+          Clear horizon ahead. Keep scrolling for full experience, capabilities, and direct contact.
+        </p>
+      </div>
+
+      {/* Native top-layer <dialog> for Case Studies */}
+      <ProjectDialog
+        project={activeProject}
+        isOpen={dialogOpen}
+        onClose={handleCloseProject}
+        onNavigate={handleNavigateProject}
+      />
+
+      {/* Native top-layer <dialog> for Story Card Detail Pop-ups inside 3C+ Corridors */}
+      <StoryCardModal
+        detail={storyModal?.detail ?? null}
+        accent={storyModal?.accent ?? '#1A2FFB'}
+        surfaceTint={storyModal?.surfaceTint ?? '#EEF1FF'}
+        isOpen={Boolean(storyModal)}
+        onClose={() => setStoryModal(null)}
+      />
+
+      {/* Native top-layer <dialog> for Full Flight Manifest / Project Index */}
+      <ProjectIndexDrawer
+        isOpen={indexOpen}
+        onClose={() => setIndexOpen(false)}
+        onSelectProject={(proj) => {
+          setIndexOpen(false);
+          handleSelectProject(proj);
+        }}
+      />
+    </div>
+  );
+}
