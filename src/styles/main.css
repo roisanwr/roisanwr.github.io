@@ -92,6 +92,16 @@
   color: #091021;
 }
 
+:root[data-theme='night'] .filter-chip.is-active,
+:root[data-theme='night'] .mini-toggle[aria-pressed='true'],
+:root[data-theme='night'] .btn-close-case:hover,
+:root[data-theme='night'] .manifest-btn:hover,
+:root[data-theme='night'] .tour-step-btn:hover:not(:disabled) {
+  background: #60a5fa;
+  border-color: #60a5fa;
+  color: #091021;
+}
+
 :root[data-theme='night'] .pill-divider,
 :root[data-theme='night'] .stop-tick {
   background: rgba(248, 250, 252, 0.28);
@@ -424,6 +434,99 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.intro-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.intro-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid var(--border-hairline);
+  flex-shrink: 0;
+}
+
+.intro-status-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.intro-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.intro-role-tag {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.intro-stats-row {
+  margin: 0 0 22px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.intro-stat-cell {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.intro-stat-cell dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.intro-stat-cell dt {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-secondary);
+}
+
+.intro-micro-hint {
+  margin: 16px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}
+
+.case-external-links {
+  margin-top: 24px;
+}
+
+.case-link-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* Right Vertical Altitude & Year Autopilot Rail */

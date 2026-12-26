@@ -159,6 +159,34 @@ export function StoryCardModal({
                     <li key={tag}>{tag}</li>
                   ))}
                 </ul>
+
+                {(detail.links?.live || detail.links?.github) && (
+                  <div className="case-external-links">
+                    <h2>Links</h2>
+                    <div className="case-link-buttons">
+                      {detail.links.live && (
+                        <a
+                          href={detail.links.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-solid"
+                        >
+                          Live Preview
+                        </a>
+                      )}
+                      {detail.links.github && (
+                        <a
+                          href={detail.links.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-outline"
+                        >
+                          GitHub Repo
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
               </aside>
             </div>
           </div>

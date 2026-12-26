@@ -586,36 +586,61 @@ export function App() {
           className="flight-scroll-track"
           aria-label="3D Cloud-Pocket Waypoints Portfolio"
         >
-          {/* Act 1: Editorial Intro Floating Cleanly Over Live Morning Sky + Idle Jet */}
+          {/* Act 1: Editorial Intro Floating Cleanly Over Live Sky + Idle Craft */}
           <div className={`intro-sky-overlay ${showIntroOverlay ? 'is-visible' : 'is-receded'}`}>
             <div className="intro-sky-card">
-              <p className="intro-kicker">
-                CLOUD-POCKET WAYPOINTS // {profile.location.toUpperCase()}
-              </p>
+              <div className="intro-profile-row">
+                <img
+                  src={profile.photo}
+                  alt={profile.fullName}
+                  className="intro-avatar"
+                  width={44}
+                  height={44}
+                />
+                <div className="intro-status-meta">
+                  <span className="intro-status-pill">
+                    <span className="status-dot" aria-hidden="true" />
+                    Available · {profile.location}
+                  </span>
+                  <span className="intro-role-tag">{profile.role}</span>
+                </div>
+              </div>
+
               <h1 id="main-heading" tabIndex={-1} className="intro-name">
                 {profile.fullName}
               </h1>
               <p className="intro-lead">{profile.headline}</p>
-              <p className="intro-desc">
-                Scroll to fly through volumetric cloud pockets where each project emerges from the mist beside giant floating sky years.
-              </p>
+              <p className="intro-desc">{profile.subheadline}</p>
+
+              <dl className="intro-stats-row">
+                {profile.introStats.map((stat) => (
+                  <div key={stat.label} className="intro-stat-cell">
+                    <dt>{stat.label}</dt>
+                    <dd>{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
 
               <div className="intro-actions">
                 <button
                   type="button"
                   className="btn-solid"
-                  onClick={() => autopilotToU(0.085)}
+                  onClick={() => autopilotToU(0.065)}
                 >
-                  Enter Cloud Corridor
+                  Start Flight (2021 -&gt; 2026)
                 </button>
                 <button
                   type="button"
                   className="btn-outline"
                   onClick={() => setIndexOpen(true)}
                 >
-                  Flight Manifest ({tunnelProjects.length})
+                  All {tunnelProjects.length} Projects
                 </button>
               </div>
+
+              <p className="intro-micro-hint">
+                Scroll to pilot through clouds · Click any card for Case Study or Portal Story
+              </p>
             </div>
           </div>
 

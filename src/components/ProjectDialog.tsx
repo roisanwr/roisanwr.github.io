@@ -237,6 +237,34 @@ export function ProjectDialog({ project, isOpen, onClose, onNavigate }: ProjectD
                     <li key={tech}>{tech}</li>
                   ))}
                 </ul>
+
+                {(project.links?.live || project.links?.github) && (
+                  <div className="case-external-links">
+                    <h2>Links</h2>
+                    <div className="case-link-buttons">
+                      {project.links.live && (
+                        <a
+                          href={project.links.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-solid"
+                        >
+                          Live Preview
+                        </a>
+                      )}
+                      {project.links.github && (
+                        <a
+                          href={project.links.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-outline"
+                        >
+                          GitHub Repo
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
               </aside>
             </div>
           </div>
